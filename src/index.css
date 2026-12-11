@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #09090b;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: #09090b;
+    color: #ffffff;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /* High-visibility keyboard focus indicator across dark and light stages */
+  :focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .light-surface :focus-visible {
+    outline-color: #4f46e5;
+  }
+}
+
+/* Dynamic viewport height helper for iOS Safari & Android Chrome address bar stability */
+.sticky-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100svh;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Safe area helpers for iOS notch & home indicator */
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* Monumental narrative headlines — responsive across iPhone SE (375px) through 4K */
+.narrative-headline {
+  font-size: clamp(2.15rem, 7vw, 6.1rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
+.section-headline {
+  font-size: clamp(1.7rem, 3.6vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* Hero initial staggered mask reveal */
+@keyframes heroLineReveal {
+  0% {
+    transform: translateY(105%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+}
+
+.hero-line-reveal {
+  animation: heroLineReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-line-reveal-delay {
+  animation: heroLineReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+
+@keyframes gentlePulseFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+
+.scroll-indicator-float {
+  animation: gentlePulseFloat 2.4s ease-in-out infinite;
+}
+
+/* Animated action underline for editorial links */
+.link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Reduced motion CSS fallback */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-line-reveal,
+  .hero-line-reveal-delay,
+  .scroll-indicator-float {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Print stylesheet for the dedicated Resume view */
+@media print {
+  html,
+  body {
+    background-color: #ffffff !important;
+    color: #09090b !important;
+    font-size: 11pt;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-resume {
+    background-color: #ffffff !important;
+    color: #09090b !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .print-resume * {
+    color: #09090b !important;
+    border-color: #d4d4d8 !important;
+  }
+
+  .print-muted {
+    color: #52525b !important;
+  }
+
+  a {
+    text-decoration: none !important;
+  }
+}

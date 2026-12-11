@@ -1,0 +1,272 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { SOCIAL_PROFILES, WHATSAPP_DISPLAY } from '../data/portfolioData';
+
+export type ActiveView = 'home' | 'resume';
+
+interface HeaderProps {
+  activeView: ActiveView;
+  isLightSurface: boolean;
+  onNavigateHome: () => void;
+  onNavigateWork: () => void;
+  onNavigateResume: () => void;
+  onOpenContact: () => void;
+}
+
+export function Header({
+  activeView,
+  isLightSurface,
+  onNavigateHome,
+  onNavigateWork,
+  onNavigateResume,
+  onOpenContact,
+}: HeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && menuOpen) {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
+
+  // Subtle 2px scroll-film timeline ribbon along header bottom edge (zero React re-renders)
+  useEffect(() => {
+    const updateProgress = () => {
+      const bar = progressBarRef.current;
+      if (!bar) return;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+    };
+  }, [activeView]);
+
+  const useLight = isLightSurface && activeView === 'home' && !menuOpen;
+
+  const navItems = [
+    {
+      id: 'work',
+      label: 'Results',
+      active: false,
+      onClick: () => {
+        setMenuOpen(false);
+        onNavigateWork();
+      },
+    },
+    {
+      id: 'resume',
+      label: 'Resume',
+      active: activeView === 'resume',
+      onClick: () => {
+        setMenuOpen(false);
+        onNavigateResume();
+      },
+    },
+    {
+      id: 'contact',
+      label: 'Contact',
+      active: false,
+      onClick: () => {
+        setMenuOpen(false);
+        onOpenContact();
+      },
+    },
+  ];
+
+  return (
+    <>
+      <header
+        data-theme={useLight ? 'light' : 'dark'}
+        className={`no-print pt-safe fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
+          useLight
+            ? 'text-[#09090B] bg-[#FAFAFA]/92 border-b border-black/[0.06]'
+            : 'text-white bg-[#09090B]/80 border-b border-white/[0.06]'
+        }`}
+      >
+        <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-6 md:px-10">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              onNavigateHome();
+            }}
+            className="min-h-[44px] inline-flex items-center whitespace-nowrap shrink-0 text-[15px] font-semibold tracking-[-0.02em] transition-opacity duration-200 hover:opacity-75 cursor-pointer"
+          >
+            Omkar Dutta
+          </button>
+
+          {/* Desktop Navigation */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-8"
+            onMouseLeave={() => setHoveredNav(null)}
+          >
+            {navItems.map((item) => {
+              const isDimmed = hoveredNav !== null && hoveredNav !== item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onMouseEnter={() => setHoveredNav(item.id)}
+                  onFocus={() => setHoveredNav(item.id)}
+                  onBlur={() => setHoveredNav(null)}
+                  onClick={item.onClick}
+                  aria-current={item.active ? 'page' : undefined}
+                  className={`link-underline min-h-[44px] whitespace-nowrap shrink-0 py-1 text-sm font-medium transition-opacity duration-200 cursor-pointer ${
+                    isDimmed ? 'opacity-50' : 'opacity-100'
+                  } ${item.active ? 'underline underline-offset-4' : ''}`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Mobile Menu Trigger (>= 44x44 touch target for iOS & Android) */}
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? 'Close Global Menu' : 'Open Global Menu'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-global-menu"
+            className="md:hidden relative flex h-11 w-11 items-center justify-center rounded-lg active:scale-95 transition-transform cursor-pointer"
+          >
+            <span className="sr-only">
+              {menuOpen ? 'Close Global Menu' : 'Open Global Menu'}
+            </span>
+            <span
+              aria-hidden="true"
+              className={`absolute h-[1.5px] w-5 bg-current transition-transform duration-300 ease-out ${
+                menuOpen ? 'translate-y-0 rotate-45' : '-translate-y-[4px] rotate-0'
+              }`}
+            />
+            <span
+              aria-hidden="true"
+              className={`absolute h-[1.5px] w-5 bg-current transition-transform duration-300 ease-out ${
+                menuOpen ? 'translate-y-0 -rotate-45' : 'translate-y-[4px] rotate-0'
+              }`}
+            />
+          </button>
+        </div>
+
+        {/* Hairline Scroll-Progress Timeline Bar */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] overflow-hidden"
+        >
+          <div
+            ref={progressBarRef}
+            style={{ transform: 'scaleX(0)' }}
+            className={`h-full w-full origin-left will-change-transform ${
+              useLight
+                ? 'bg-gradient-to-r from-[#4F46E5] via-[#0284C7] to-[#059669]'
+                : 'bg-gradient-to-r from-[#38BDF8] via-[#A78BFA] to-[#34D399]'
+            }`}
+          />
+        </div>
+      </header>
+
+      {/* Full-Screen Staggered Mobile Overlay (iOS/Android safe-area padded) */}
+      <div
+        id="mobile-global-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Global Navigation Menu"
+        aria-hidden={!menuOpen}
+        className={`no-print pt-safe pb-safe fixed inset-0 z-40 flex flex-col justify-between bg-[#09090B]/96 backdrop-blur-xl px-7 pt-24 pb-10 transition-all duration-300 md:hidden ${
+          menuOpen
+            ? 'pointer-events-auto opacity-100'
+            : 'pointer-events-none opacity-0'
+        }`}
+      >
+        <nav aria-label="Mobile navigation" className="flex flex-col gap-3">
+          {[
+            {
+              id: 'home',
+              label: 'Home',
+              onClick: () => {
+                setMenuOpen(false);
+                onNavigateHome();
+              },
+            },
+            ...navItems,
+          ].map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              tabIndex={menuOpen ? 0 : -1}
+              onClick={item.onClick}
+              style={{
+                transitionDelay: menuOpen ? `${idx * 60 + 50}ms` : '0ms',
+              }}
+              className={`min-h-[54px] text-left text-4xl font-bold tracking-[-0.03em] text-white transition-all duration-300 hover:text-[#38BDF8] active:scale-[0.98] cursor-pointer ${
+                menuOpen
+                  ? 'translate-y-0 opacity-100'
+                  : 'translate-y-6 opacity-0'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        <div
+          className={`border-t border-white/10 pt-6 transition-all duration-300 ${
+            menuOpen ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+          }`}
+          style={{ transitionDelay: menuOpen ? '260ms' : '0ms' }}
+        >
+          <p className="font-mono text-xs text-[#A1A1AA] mb-4">
+            WhatsApp {WHATSAPP_DISPLAY}
+          </p>
+          <div className="flex flex-col gap-2">
+            {SOCIAL_PROFILES.map((profile) => (
+              <a
+                key={profile.id}
+                href={profile.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabIndex={menuOpen ? 0 : -1}
+                aria-label={profile.ariaLabel}
+                className="flex min-h-[44px] items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-[#E4E4E7] transition-colors active:bg-white/[0.08]"
+              >
+                <span className="font-medium text-white">{profile.label}</span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#A1A1AA]">
+                  <span>{profile.handle}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,25 +1,30 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, MessageCircle, Send, X } from 'lucide-react';
-import {
-  CONTACT_EMAIL,
-  SOCIAL_PROFILES,
-  WHATSAPP_DISPLAY,
-  WHATSAPP_RAW,
-  WHATSAPP_URL,
-} from '../data/portfolioData';
+import { COMPANY_CONFIG, EXECUTIVE_PROFILE, SOCIAL_LINKS } from '../data/portfolioData';
 
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+type FocusOption =
+  | 'Margin Audit / CFO'
+  | 'Paid Ads & Q-Com'
+  | 'Web / ERP & SEO'
+  | 'Full-Stack Growth';
+
+const FOCUS_OPTIONS: FocusOption[] = [
+  'Margin Audit / CFO',
+  'Paid Ads & Q-Com',
+  'Web / ERP & SEO',
+  'Full-Stack Growth',
+];
+
 export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   const [copiedTarget, setCopiedTarget] = useState<'whatsapp' | 'email' | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [channel, setChannel] = useState<'SEO & Organic' | 'Meta Ads' | 'Google Ads' | 'Full-Funnel'>(
-    'Full-Funnel'
-  );
+  const [focus, setFocus] = useState<FocusOption>('Margin Audit / CFO');
   const [message, setMessage] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -69,7 +74,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
     const trimmedMessage = message.trim();
 
     if (!trimmedName || !trimmedEmail || !trimmedMessage) {
-      setFormError('Please fill out your name, email address, and growth goals.');
+      setFormError('Please enter your name, work email, and brief context.');
       return;
     }
 
@@ -98,16 +103,13 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
       aria-modal="true"
       aria-labelledby="contact-modal-title"
     >
-      {/* Clean single-pass dark scrim */}
       <div
         className="fixed inset-0 bg-black/80 transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Responsive iOS/Android Bottom Sheet -> Desktop Glassmorphic Modal */}
-      <div className="pb-safe relative z-10 max-h-[92dvh] w-full max-w-[560px] overflow-y-auto rounded-t-3xl border border-white/10 bg-[#111114]/96 p-6 text-white shadow-2xl backdrop-blur-md sm:rounded-2xl sm:p-8">
-        {/* Mobile Bottom-Sheet Drag Handle */}
+      <div className="pb-safe relative z-10 max-h-[92dvh] w-full max-w-[580px] overflow-y-auto rounded-t-3xl border border-white/10 bg-[#111114]/98 p-6 text-white shadow-2xl sm:rounded-2xl sm:p-8">
         <div
           aria-hidden="true"
           className="mx-auto mb-5 h-1.5 w-10 rounded-full bg-white/20 sm:hidden"
@@ -119,10 +121,11 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
               id="contact-modal-title"
               className="text-2xl font-bold tracking-[-0.03em] text-white"
             >
-              Let&apos;s scale your growth
+              Start a conversation
             </h2>
             <p className="mt-1.5 text-sm text-[#A1A1AA]">
-              SEO audits, Meta Ads scaling, Google Ads strategy, or a full-funnel growth sprint.
+              Direct contact with {EXECUTIVE_PROFILE.name}, {EXECUTIVE_PROFILE.shortTitle} at{' '}
+              {COMPANY_CONFIG.shortName}.
             </p>
           </div>
           <button
@@ -136,24 +139,24 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
           </button>
         </div>
 
-        {/* Instant WhatsApp + Direct Contact Strip */}
+        {/* Direct WhatsApp + Email Strip */}
         <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <div className="flex items-center justify-between gap-2 rounded-xl border border-[#34D399]/25 bg-[#34D399]/[0.07] px-3.5 py-3">
             <div className="min-w-0">
               <span className="block text-[11px] font-medium text-[#34D399]">WhatsApp Direct</span>
               <a
-                href={WHATSAPP_URL}
+                href={SOCIAL_LINKS.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-mono text-xs font-semibold text-white hover:text-[#34D399] transition-colors truncate block mt-0.5"
               >
-                {WHATSAPP_DISPLAY}
+                {SOCIAL_LINKS.whatsappDisplay}
               </a>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={() => copyText(WHATSAPP_RAW, 'whatsapp')}
+                onClick={() => copyText(SOCIAL_LINKS.whatsappNumber, 'whatsapp')}
                 aria-label="Copy WhatsApp number"
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-black/30 text-white hover:bg-white/10 cursor-pointer"
               >
@@ -164,7 +167,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 )}
               </button>
               <a
-                href={WHATSAPP_URL}
+                href={SOCIAL_LINKS.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Open WhatsApp chat"
@@ -178,23 +181,23 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
           <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
             <div className="min-w-0">
-              <span className="block text-[11px] text-[#A1A1AA]">Direct Email</span>
+              <span className="block text-[11px] text-[#A1A1AA]">Studio Email</span>
               <a
-                href={`mailto:${CONTACT_EMAIL}`}
+                href={`mailto:${EXECUTIVE_PROFILE.email}`}
                 className="font-mono text-xs text-white hover:text-[#38BDF8] transition-colors truncate block mt-0.5"
               >
-                {CONTACT_EMAIL}
+                {EXECUTIVE_PROFILE.email}
               </a>
             </div>
             <button
               type="button"
-              onClick={() => copyText(CONTACT_EMAIL, 'email')}
+              onClick={() => copyText(EXECUTIVE_PROFILE.email, 'email')}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 text-xs font-medium text-white transition-colors hover:bg-white/[0.12] whitespace-nowrap shrink-0 cursor-pointer"
             >
               {copiedTarget === 'email' ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
-                  <span className="text-[#34D399]">Copied!</span>
+                  <span className="text-[#34D399]">Copied</span>
                 </>
               ) : (
                 <>
@@ -208,19 +211,27 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
         <div role="status" aria-live="polite" className="sr-only">
           {copiedTarget === 'whatsapp'
-            ? `Copied WhatsApp number ${WHATSAPP_RAW}`
+            ? `Copied WhatsApp number ${SOCIAL_LINKS.whatsappNumber}`
             : copiedTarget === 'email'
-              ? `Copied ${CONTACT_EMAIL}`
+              ? `Copied ${EXECUTIVE_PROFILE.email}`
               : ''}
         </div>
 
-        {/* Growth Inquiry Form */}
         {submitted ? (
           <div className="mt-6 rounded-xl border border-[#34D399]/30 bg-[#34D399]/10 p-5">
-            <p className="text-base font-semibold text-white">Growth brief received</p>
+            <p className="text-base font-semibold text-white">Note prepared</p>
             <p className="mt-1 text-sm text-[#D4D4D8]">
-              Thanks, {name.trim()}. Your {channel} inquiry is queued for Omkar Dutta — or tap
-              WhatsApp above for a same-day response.
+              Thanks, {name.trim()}. Your {focus} note is captured locally in this preview — for a
+              confirmed booking, use the{' '}
+              <a
+                href={COMPANY_CONFIG.links.contact}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline text-[#34D399]"
+              >
+                Desi Muchads contact page
+              </a>{' '}
+              or WhatsApp above.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button
@@ -228,7 +239,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 onClick={handleReset}
                 className="min-h-[44px] rounded-lg border border-white/15 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-white/10 cursor-pointer"
               >
-                Send another brief
+                Write another note
               </button>
               <button
                 type="button"
@@ -241,29 +252,26 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
-            {/* Interactive Focus Channel Selector */}
             <div>
               <span className="block text-xs font-medium text-[#A1A1AA] mb-2">
                 Primary Focus
               </span>
               <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                {(['Full-Funnel', 'SEO & Organic', 'Meta Ads', 'Google Ads'] as const).map(
-                  (opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => setChannel(opt)}
-                      aria-pressed={channel === opt}
-                      className={`min-h-[40px] rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                        channel === opt
-                          ? 'border-white bg-white text-[#09090B]'
-                          : 'border-white/10 bg-white/[0.03] text-[#A1A1AA] hover:text-white'
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  )
-                )}
+                {FOCUS_OPTIONS.map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setFocus(opt)}
+                    aria-pressed={focus === opt}
+                    className={`min-h-[40px] rounded-lg border px-2 py-2 text-[11px] font-medium transition-colors cursor-pointer ${
+                      focus === opt
+                        ? 'border-white bg-white text-[#09090B]'
+                        : 'border-white/10 bg-white/[0.03] text-[#A1A1AA] hover:text-white'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -298,7 +306,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                     setEmail(e.target.value);
                     if (formError) setFormError(null);
                   }}
-                  placeholder="you@brand.com"
+                  placeholder="you@company.com"
                   className="min-h-[44px] w-full rounded-lg border border-white/10 bg-black/40 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-[#52525B] focus:border-[#38BDF8] focus:outline-none"
                 />
               </div>
@@ -306,7 +314,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
             <div>
               <label htmlFor="contact-message" className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
-                Website URL &amp; Monthly Growth Goals
+                Business Context &amp; Goals
               </label>
               <textarea
                 id="contact-message"
@@ -317,7 +325,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                   setMessage(e.target.value);
                   if (formError) setFormError(null);
                 }}
-                placeholder="Share your website, target ROAS or organic traffic goals..."
+                placeholder="Share your brand, current challenge, or audit priority..."
                 className="w-full resize-none rounded-lg border border-white/10 bg-black/40 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-[#52525B] focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
@@ -329,25 +337,20 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-              <div className="flex items-center gap-4 text-xs text-[#A1A1AA]">
-                {SOCIAL_PROFILES.slice(0, 2).map((profile) => (
-                  <a
-                    key={profile.id}
-                    href={profile.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[36px] items-center gap-0.5 hover:text-white transition-colors"
-                  >
-                    <span>{profile.label}</span>
-                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                  </a>
-                ))}
-              </div>
+              <a
+                href={COMPANY_CONFIG.links.contact}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[36px] items-center gap-1 text-xs text-[#A1A1AA] hover:text-white transition-colors"
+              >
+                <span>Official Studio Intake</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
               <button
                 type="submit"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#09090B] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap cursor-pointer"
               >
-                <span>Send Growth Brief</span>
+                <span>Send Note</span>
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>

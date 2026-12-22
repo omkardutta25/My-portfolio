@@ -24,15 +24,15 @@ export interface Balloon {
 }
 
 export const BALLOON_LABELS = [
-  'SEO #1',
+  'MARGIN',
   'ROAS',
+  'CAC',
+  'LTV',
+  'SEO',
   'META',
-  'G-ADS',
-  'CTR+',
-  'LEAD',
-  'SALE',
   'CRO',
-  'PMAX',
+  'Q-COM',
+  'ERP',
 ];
 
 export interface PopParticle {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { SOCIAL_PROFILES, WHATSAPP_DISPLAY } from '../data/portfolioData';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { COMPANY_CONFIG, EXECUTIVE_PROFILE, SOCIAL_LINKS } from '../data/portfolioData';
 
 export type ActiveView = 'home' | 'resume';
 
@@ -46,7 +46,6 @@ export function Header({
     };
   }, [menuOpen]);
 
-  // Subtle 2px scroll-film timeline ribbon along header bottom edge (zero React re-renders)
   useEffect(() => {
     const updateProgress = () => {
       const bar = progressBarRef.current;
@@ -73,7 +72,7 @@ export function Header({
   const navItems = [
     {
       id: 'work',
-      label: 'Results',
+      label: 'Profile',
       active: false,
       onClick: () => {
         setMenuOpen(false);
@@ -100,27 +99,68 @@ export function Header({
     },
   ];
 
+  const socialRows = [
+    {
+      id: 'linkedin',
+      label: 'LinkedIn',
+      handle: 'in/reodomkar',
+      href: SOCIAL_LINKS.linkedin,
+      ariaLabel: 'Connect with Omkar Dutta on LinkedIn',
+    },
+    {
+      id: 'instagram',
+      label: 'Instagram',
+      handle: '@reodomkar',
+      href: SOCIAL_LINKS.instagram,
+      ariaLabel: 'Follow Omkar Dutta on Instagram',
+    },
+    {
+      id: 'whatsapp',
+      label: 'WhatsApp',
+      handle: SOCIAL_LINKS.whatsappDisplay,
+      href: SOCIAL_LINKS.whatsappUrl,
+      ariaLabel: `Message Omkar Dutta on WhatsApp at ${SOCIAL_LINKS.whatsappDisplay}`,
+    },
+  ];
+
   return (
     <>
       <header
         data-theme={useLight ? 'light' : 'dark'}
         className={`no-print pt-safe fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
           useLight
-            ? 'text-[#09090B] bg-[#FAFAFA]/92 border-b border-black/[0.06]'
-            : 'text-white bg-[#09090B]/80 border-b border-white/[0.06]'
+            ? 'text-[#09090B] bg-[#FAFAFA]/96 border-b border-black/[0.06]'
+            : 'text-white bg-[#09090B]/96 border-b border-white/[0.06]'
         }`}
       >
-        <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-6 md:px-10">
-          <button
-            type="button"
-            onClick={() => {
-              setMenuOpen(false);
-              onNavigateHome();
-            }}
-            className="min-h-[44px] inline-flex items-center whitespace-nowrap shrink-0 text-[15px] font-semibold tracking-[-0.02em] transition-opacity duration-200 hover:opacity-75 cursor-pointer"
-          >
-            Omkar Dutta
-          </button>
+        <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-6 md:px-10">
+          <div className="flex items-center gap-4 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onNavigateHome();
+              }}
+              className="min-h-[44px] inline-flex items-center whitespace-nowrap shrink-0 text-[15px] font-semibold tracking-[-0.02em] transition-opacity duration-200 hover:opacity-75 cursor-pointer"
+            >
+              {EXECUTIVE_PROFILE.name}
+            </button>
+
+            <a
+              href={COMPANY_CONFIG.links.mainSite}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`hidden sm:inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap shrink-0 border-l pl-4 text-xs font-medium transition-opacity duration-200 hover:opacity-100 ${
+                useLight
+                  ? 'border-black/15 text-[#52525B]'
+                  : 'border-white/15 text-[#A1A1AA]'
+              }`}
+              aria-label="Return to Desi Muchads main website"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{COMPANY_CONFIG.shortName}</span>
+            </a>
+          </div>
 
           {/* Desktop Navigation */}
           <nav
@@ -149,14 +189,14 @@ export function Header({
             })}
           </nav>
 
-          {/* Mobile Menu Trigger (>= 44x44 touch target for iOS & Android) */}
+          {/* Mobile Menu Trigger */}
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? 'Close Global Menu' : 'Open Global Menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-global-menu"
-            className="md:hidden relative flex h-11 w-11 items-center justify-center rounded-lg active:scale-95 transition-transform cursor-pointer"
+            className="md:hidden relative flex h-11 w-11 items-center justify-center rounded-lg active:scale-95 transition-transform cursor-pointer shrink-0"
           >
             <span className="sr-only">
               {menuOpen ? 'Close Global Menu' : 'Open Global Menu'}
@@ -193,61 +233,100 @@ export function Header({
         </div>
       </header>
 
-      {/* Full-Screen Staggered Mobile Overlay (iOS/Android safe-area padded) */}
+      {/* Full-Screen Mobile Navigation Overlay */}
       <div
         id="mobile-global-menu"
         role="dialog"
         aria-modal="true"
         aria-label="Global Navigation Menu"
         aria-hidden={!menuOpen}
-        className={`no-print pt-safe pb-safe fixed inset-0 z-40 flex flex-col justify-between bg-[#09090B]/96 backdrop-blur-xl px-7 pt-24 pb-10 transition-all duration-300 md:hidden ${
+        className={`no-print pt-safe pb-safe fixed inset-0 z-40 flex flex-col justify-between bg-[#09090B]/98 px-7 pt-20 pb-8 transition-all duration-300 md:hidden ${
           menuOpen
             ? 'pointer-events-auto opacity-100'
             : 'pointer-events-none opacity-0'
         }`}
       >
-        <nav aria-label="Mobile navigation" className="flex flex-col gap-3">
-          {[
-            {
-              id: 'home',
-              label: 'Home',
-              onClick: () => {
-                setMenuOpen(false);
-                onNavigateHome();
+        <div className="flex flex-col gap-6">
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
+            {[
+              {
+                id: 'home',
+                label: 'Overview',
+                onClick: () => {
+                  setMenuOpen(false);
+                  onNavigateHome();
+                },
               },
-            },
-            ...navItems,
-          ].map((item, idx) => (
-            <button
-              key={item.id}
-              type="button"
+              ...navItems,
+            ].map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                tabIndex={menuOpen ? 0 : -1}
+                onClick={item.onClick}
+                style={{
+                  transitionDelay: menuOpen ? `${idx * 50 + 40}ms` : '0ms',
+                }}
+                className={`min-h-[52px] text-left text-4xl font-bold tracking-[-0.03em] text-white transition-all duration-300 hover:text-[#38BDF8] active:scale-[0.98] cursor-pointer ${
+                  menuOpen
+                    ? 'translate-y-0 opacity-100'
+                    : 'translate-y-6 opacity-0'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          {/* Desi Muchads studio cross-links */}
+          <div className="flex flex-col gap-1 border-t border-white/10 pt-5 text-sm">
+            <a
+              href={COMPANY_CONFIG.links.mainSite}
+              target="_blank"
+              rel="noopener noreferrer"
               tabIndex={menuOpen ? 0 : -1}
-              onClick={item.onClick}
-              style={{
-                transitionDelay: menuOpen ? `${idx * 60 + 50}ms` : '0ms',
-              }}
-              className={`min-h-[54px] text-left text-4xl font-bold tracking-[-0.03em] text-white transition-all duration-300 hover:text-[#38BDF8] active:scale-[0.98] cursor-pointer ${
-                menuOpen
-                  ? 'translate-y-0 opacity-100'
-                  : 'translate-y-6 opacity-0'
-              }`}
+              className="flex min-h-[44px] items-center justify-between text-[#E4E4E7] hover:text-white"
             >
-              {item.label}
-            </button>
-          ))}
-        </nav>
+              <span className="inline-flex items-center gap-2">
+                <ArrowLeft className="h-4 w-4 text-[#A1A1AA]" aria-hidden="true" />
+                <span>{COMPANY_CONFIG.shortName}</span>
+              </span>
+              <ArrowUpRight className="h-4 w-4 text-[#71717A]" aria-hidden="true" />
+            </a>
+            <a
+              href={COMPANY_CONFIG.links.about}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={menuOpen ? 0 : -1}
+              className="flex min-h-[44px] items-center justify-between text-[#A1A1AA] hover:text-white"
+            >
+              <span>About &amp; Leadership</span>
+              <ArrowUpRight className="h-4 w-4 text-[#71717A]" aria-hidden="true" />
+            </a>
+            <a
+              href={COMPANY_CONFIG.links.unitEconomics}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={menuOpen ? 0 : -1}
+              className="flex min-h-[44px] items-center justify-between text-[#A1A1AA] hover:text-white"
+            >
+              <span>Unit Economics Service</span>
+              <ArrowUpRight className="h-4 w-4 text-[#71717A]" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
 
         <div
-          className={`border-t border-white/10 pt-6 transition-all duration-300 ${
+          className={`border-t border-white/10 pt-5 transition-all duration-300 ${
             menuOpen ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
           }`}
-          style={{ transitionDelay: menuOpen ? '260ms' : '0ms' }}
+          style={{ transitionDelay: menuOpen ? '220ms' : '0ms' }}
         >
-          <p className="font-mono text-xs text-[#A1A1AA] mb-4">
-            WhatsApp {WHATSAPP_DISPLAY}
+          <p className="font-mono text-xs text-[#A1A1AA] mb-3">
+            {EXECUTIVE_PROFILE.email}
           </p>
           <div className="flex flex-col gap-2">
-            {SOCIAL_PROFILES.map((profile) => (
+            {socialRows.map((profile) => (
               <a
                 key={profile.id}
                 href={profile.href}
@@ -255,7 +334,7 @@ export function Header({
                 rel="noopener noreferrer"
                 tabIndex={menuOpen ? 0 : -1}
                 aria-label={profile.ariaLabel}
-                className="flex min-h-[44px] items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-[#E4E4E7] transition-colors active:bg-white/[0.08]"
+                className="flex min-h-[44px] items-center justify-between rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-[#E4E4E7] transition-colors active:bg-white/[0.08]"
               >
                 <span className="font-medium text-white">{profile.label}</span>
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#A1A1AA]">

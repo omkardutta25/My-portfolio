@@ -1,8 +1,52 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { SOCIAL_PROFILES, SocialProfile } from '../data/portfolioData';
+import { COMPANY_CONFIG, EXECUTIVE_PROFILE, SOCIAL_LINKS } from '../data/portfolioData';
 
-function SocialPlatformIcon({ id }: { id: SocialProfile['id'] }) {
+interface SocialCardConfig {
+  id: 'instagram' | 'linkedin' | 'whatsapp';
+  label: string;
+  handle: string;
+  href: string;
+  ariaLabel: string;
+  accentColor: string;
+  hoverBorder: string;
+  hoverBg: string;
+}
+
+const SOCIAL_CARDS: SocialCardConfig[] = [
+  {
+    id: 'linkedin',
+    label: 'LinkedIn',
+    handle: 'in/reodomkar',
+    href: SOCIAL_LINKS.linkedin,
+    ariaLabel: 'Connect with Omkar Dutta on LinkedIn',
+    accentColor: '#38BDF8',
+    hoverBorder: 'rgba(56, 189, 248, 0.45)',
+    hoverBg: 'rgba(56, 189, 248, 0.06)',
+  },
+  {
+    id: 'instagram',
+    label: 'Instagram',
+    handle: '@reodomkar',
+    href: SOCIAL_LINKS.instagram,
+    ariaLabel: 'Follow Omkar Dutta on Instagram',
+    accentColor: '#FB7185',
+    hoverBorder: 'rgba(251, 113, 133, 0.45)',
+    hoverBg: 'rgba(251, 113, 133, 0.06)',
+  },
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    handle: SOCIAL_LINKS.whatsappDisplay,
+    href: SOCIAL_LINKS.whatsappUrl,
+    ariaLabel: `Chat with Omkar Dutta on WhatsApp at ${SOCIAL_LINKS.whatsappDisplay}`,
+    accentColor: '#34D399',
+    hoverBorder: 'rgba(52, 211, 153, 0.45)',
+    hoverBg: 'rgba(52, 211, 153, 0.06)',
+  },
+];
+
+function SocialPlatformIcon({ id }: { id: SocialCardConfig['id'] }) {
   switch (id) {
     case 'instagram':
       return (
@@ -29,7 +73,7 @@ function SocialPlatformIcon({ id }: { id: SocialProfile['id'] }) {
   }
 }
 
-function InteractiveSocialHandle({ profile }: { profile: SocialProfile }) {
+function InteractiveSocialHandle({ profile }: { profile: SocialCardConfig }) {
   const [hover, setHover] = useState({ active: false, x: 50, y: 50 });
 
   const handlePointerMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
@@ -54,7 +98,6 @@ function InteractiveSocialHandle({ profile }: { profile: SocialProfile }) {
       }}
       className="group relative flex min-h-[54px] items-center justify-between gap-3 overflow-hidden rounded-xl border px-4 py-3 text-white transition-all duration-250 ease-out hover:-translate-y-0.5 active:scale-[0.98]"
     >
-      {/* Pointer-tracked radial glow */}
       <span
         aria-hidden="true"
         style={{
@@ -93,39 +136,77 @@ function InteractiveSocialHandle({ profile }: { profile: SocialProfile }) {
 export function Footer() {
   return (
     <footer className="no-print pb-safe bg-[#09090B] px-5 sm:px-6 pb-14 pt-6 text-[#A1A1AA]">
-      <div className="mx-auto max-w-[880px] border-t border-white/[0.08] pt-10">
+      <div className="mx-auto max-w-[980px] border-t border-white/[0.08] pt-10">
         {/* Interactive Social Media Handles Grid */}
         <nav
           aria-label="Social media handles"
           className="grid grid-cols-1 gap-3 sm:grid-cols-3"
         >
-          {SOCIAL_PROFILES.map((profile) => (
+          {SOCIAL_CARDS.map((profile) => (
             <InteractiveSocialHandle key={profile.id} profile={profile} />
           ))}
         </nav>
 
-        {/* Quiet Single-Row Copyright & Quick Links */}
-        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/[0.06] pt-6 sm:flex-row sm:items-center">
-          <p className="text-sm text-[#A1A1AA]">
-            © 2026 Omkar Dutta · SEO, Meta &amp; Google Ads
-          </p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#71717A]">
+        {/* Studio Affiliation, Direct Contact & Quick Links */}
+        <div className="mt-8 flex flex-col gap-5 border-t border-white/[0.06] pt-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-white">
+              Part of {COMPANY_CONFIG.name}
+            </p>
+            <p className="font-mono text-xs text-[#A1A1AA]">
+              {COMPANY_CONFIG.locationLine}
+            </p>
+            <p className="font-mono text-xs text-[#71717A]">
+              <a
+                href={`mailto:${EXECUTIVE_PROFILE.email}`}
+                className="hover:text-white transition-colors"
+              >
+                {EXECUTIVE_PROFILE.email}
+              </a>
+              {' · '}
+              <a
+                href={SOCIAL_LINKS.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#34D399] transition-colors"
+              >
+                {EXECUTIVE_PROFILE.phoneDisplay}
+              </a>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#A1A1AA]">
             <a
-              href={SOCIAL_PROFILES[0].href}
+              href={COMPANY_CONFIG.links.mainSite}
               target="_blank"
               rel="noopener noreferrer"
               className="link-underline hover:text-white transition-colors"
             >
-              @reodomkar
+              Desi Muchads
             </a>
-            <span aria-hidden="true">·</span>
             <a
-              href={SOCIAL_PROFILES[2].href}
+              href={COMPANY_CONFIG.links.about}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-underline hover:text-white transition-colors"
+            >
+              About
+            </a>
+            <a
+              href={COMPANY_CONFIG.links.unitEconomics}
               target="_blank"
               rel="noopener noreferrer"
               className="link-underline hover:text-[#34D399] transition-colors"
             >
-              WhatsApp 7002082831
+              Unit Economics
+            </a>
+            <a
+              href={COMPANY_CONFIG.links.contact}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-underline hover:text-white transition-colors"
+            >
+              Contact
             </a>
           </div>
         </div>

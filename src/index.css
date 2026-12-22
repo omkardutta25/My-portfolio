@@ -156,12 +156,16 @@
 }
 
 /* Print stylesheet for the dedicated Resume view */
+@page {
+  margin: 14mm;
+}
+
 @media print {
   html,
   body {
     background-color: #ffffff !important;
     color: #09090b !important;
-    font-size: 11pt;
+    font-size: 10.2pt;
   }
 
   .no-print {
@@ -178,11 +182,18 @@
 
   .print-resume * {
     color: #09090b !important;
+    background-color: transparent !important;
     border-color: #d4d4d8 !important;
+    box-shadow: none !important;
   }
 
   .print-muted {
     color: #52525b !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   a {

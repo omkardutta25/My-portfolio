@@ -4,13 +4,17 @@ import { AnimationScene } from './components/AnimationScene';
 import { BalloonPlaygroundScene } from './components/BalloonPlaygroundScene';
 import { ContactCTAScene } from './components/ContactCTAScene';
 import { ContactModal } from './components/ContactModal';
+import { CustomCursor } from './components/CustomCursor';
 import { Dimension4DScene } from './components/Dimension4DScene';
 import { Footer } from './components/Footer';
 import { FreeTimeScene } from './components/FreeTimeScene';
+import { GlobalAmbientAura } from './components/GlobalAmbientAura';
+import { GlobalHoverSheen } from './components/GlobalHoverSheen';
 import { ActiveView, Header } from './components/Header';
 import { HeroScene } from './components/HeroScene';
 import { PixelScene } from './components/PixelScene';
 import { ResumeView } from './components/ResumeView';
+import { TouchFeedbackFX } from './components/TouchFeedbackFX';
 import { WorkSection } from './components/WorkSection';
 
 export default function App() {
@@ -77,50 +81,64 @@ export default function App() {
     <div
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
       data-view={activeView}
-      className="min-h-screen bg-[#09090B] text-white"
+      className="relative min-h-screen bg-[#09090B] text-white"
     >
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#09090B]"
-      >
-        Skip to content
-      </a>
+      {/* Fixed full-viewport hover aura synced smoothly across every page & scroll position */}
+      <GlobalAmbientAura reducedMotion={reducedMotion} />
 
-      <Header
-        activeView={activeView}
-        isLightSurface={isLightSurface}
-        onNavigateHome={handleNavigateHome}
-        onNavigateWork={handleNavigateWork}
-        onNavigateResume={handleNavigateResume}
-        onOpenContact={() => setContactOpen(true)}
-      />
+      {/* Always-visible 8px solid white dot cursor across dark and light elements */}
+      <CustomCursor reducedMotion={reducedMotion} />
 
-      {activeView === 'resume' ? (
-        <div id="main-content">
-          <ResumeView onBackHome={handleNavigateHome} />
-        </div>
-      ) : (
-        <main id="main-content" className="relative bg-[#09090B]">
-          <HeroScene reducedMotion={reducedMotion} />
-          <PixelScene reducedMotion={reducedMotion} />
-          <AnimationScene reducedMotion={reducedMotion} />
-          <BalloonPlaygroundScene reducedMotion={reducedMotion} />
-          <AccessibilityScene
-            reducedMotion={reducedMotion}
-            onToggleReducedMotion={handleToggleReducedMotion}
-            onLightSurfaceChange={setIsLightSurface}
-          />
-          <Dimension4DScene reducedMotion={reducedMotion} />
-          <FreeTimeScene reducedMotion={reducedMotion} />
-          <ContactCTAScene
-            reducedMotion={reducedMotion}
-            onOpenContact={() => setContactOpen(true)}
-          />
-          <WorkSection />
-        </main>
-      )}
+      {/* Front-page cursor-following hover sheen across white headings, white text, and buttons */}
+      <GlobalHoverSheen reducedMotion={reducedMotion} />
 
-      <Footer />
+      {/* Mobile touch tap burst & scroll ambient glow trail */}
+      <TouchFeedbackFX reducedMotion={reducedMotion} />
+
+      <div className="relative z-10">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#09090B]"
+        >
+          Skip to content
+        </a>
+
+        <Header
+          activeView={activeView}
+          isLightSurface={isLightSurface}
+          onNavigateHome={handleNavigateHome}
+          onNavigateWork={handleNavigateWork}
+          onNavigateResume={handleNavigateResume}
+          onOpenContact={() => setContactOpen(true)}
+        />
+
+        {activeView === 'resume' ? (
+          <div id="main-content">
+            <ResumeView onBackHome={handleNavigateHome} />
+          </div>
+        ) : (
+          <main id="main-content" className="relative bg-transparent">
+            <HeroScene reducedMotion={reducedMotion} />
+            <PixelScene reducedMotion={reducedMotion} />
+            <AnimationScene reducedMotion={reducedMotion} />
+            <BalloonPlaygroundScene reducedMotion={reducedMotion} />
+            <AccessibilityScene
+              reducedMotion={reducedMotion}
+              onToggleReducedMotion={handleToggleReducedMotion}
+              onLightSurfaceChange={setIsLightSurface}
+            />
+            <Dimension4DScene reducedMotion={reducedMotion} />
+            <FreeTimeScene reducedMotion={reducedMotion} />
+            <ContactCTAScene
+              reducedMotion={reducedMotion}
+              onOpenContact={() => setContactOpen(true)}
+            />
+            <WorkSection />
+          </main>
+        )}
+
+        <Footer />
+      </div>
 
       <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
     </div>

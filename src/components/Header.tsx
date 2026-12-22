@@ -226,8 +226,8 @@ export function Header({
             style={{ transform: 'scaleX(0)' }}
             className={`h-full w-full origin-left will-change-transform ${
               useLight
-                ? 'bg-gradient-to-r from-[#4F46E5] via-[#0284C7] to-[#059669]'
-                : 'bg-gradient-to-r from-[#38BDF8] via-[#A78BFA] to-[#34D399]'
+                ? 'bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#0284C7]'
+                : 'bg-gradient-to-r from-[#38BDF8] via-[#A78BFA] to-[#C084FC]'
             }`}
           />
         </div>

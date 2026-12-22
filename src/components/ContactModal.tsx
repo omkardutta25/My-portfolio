@@ -141,14 +141,14 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
         {/* Direct WhatsApp + Email Strip */}
         <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#34D399]/25 bg-[#34D399]/[0.07] px-3.5 py-3">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#A78BFA]/25 bg-[#A78BFA]/[0.07] px-3.5 py-3">
             <div className="min-w-0">
-              <span className="block text-[11px] font-medium text-[#34D399]">WhatsApp Direct</span>
+              <span className="block text-[11px] font-medium text-[#A78BFA]">WhatsApp Direct</span>
               <a
                 href={SOCIAL_LINKS.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono text-xs font-semibold text-white hover:text-[#34D399] transition-colors truncate block mt-0.5"
+                className="font-mono text-xs font-semibold text-white hover:text-[#C4B5FD] transition-colors truncate block mt-0.5"
               >
                 {SOCIAL_LINKS.whatsappDisplay}
               </a>
@@ -161,7 +161,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-black/30 text-white hover:bg-white/10 cursor-pointer"
               >
                 {copiedTarget === 'whatsapp' ? (
-                  <Check className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 text-[#A78BFA]" aria-hidden="true" />
                 ) : (
                   <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
@@ -171,7 +171,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Open WhatsApp chat"
-                className="flex h-9 items-center gap-1 rounded-lg bg-[#34D399] px-2.5 text-xs font-semibold text-[#09090B] hover:opacity-90 whitespace-nowrap"
+                className="flex h-9 items-center gap-1 rounded-lg bg-[#A78BFA] px-2.5 text-xs font-semibold text-[#09090B] hover:opacity-90 whitespace-nowrap"
               >
                 <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Chat</span>
@@ -196,8 +196,8 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
             >
               {copiedTarget === 'email' ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
-                  <span className="text-[#34D399]">Copied</span>
+                  <Check className="h-3.5 w-3.5 text-[#A78BFA]" aria-hidden="true" />
+                  <span className="text-[#A78BFA]">Copied</span>
                 </>
               ) : (
                 <>
@@ -218,7 +218,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
         </div>
 
         {submitted ? (
-          <div className="mt-6 rounded-xl border border-[#34D399]/30 bg-[#34D399]/10 p-5">
+          <div className="mt-6 rounded-xl border border-[#A78BFA]/30 bg-[#A78BFA]/10 p-5">
             <p className="text-base font-semibold text-white">Note prepared</p>
             <p className="mt-1 text-sm text-[#D4D4D8]">
               Thanks, {name.trim()}. Your {focus} note is captured locally in this preview — for a
@@ -227,7 +227,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 href={COMPANY_CONFIG.links.contact}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline text-[#34D399]"
+                className="underline text-[#C4B5FD]"
               >
                 Desi Muchads contact page
               </a>{' '}

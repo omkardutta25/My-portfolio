@@ -79,8 +79,6 @@ export function ContactCTAScene({ reducedMotion, onOpenContact }: ContactCTAScen
       const h = parent.clientHeight;
 
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#09090B';
-      ctx.fillRect(0, 0, w, h);
 
       const driftX = reducedMotion ? 0 : Math.sin(time * 0.25) * w * 0.05;
       const driftY = reducedMotion ? 0 : Math.cos(time * 0.2) * h * 0.04;
@@ -93,8 +91,8 @@ export function ContactCTAScene({ reducedMotion, onOpenContact }: ContactCTAScen
         h * 0.46 + driftY,
         Math.max(w, h) * 0.46
       );
-      aurora1.addColorStop(0, 'rgba(56, 189, 248, 0.13)');
-      aurora1.addColorStop(0.5, 'rgba(167, 139, 250, 0.06)');
+      aurora1.addColorStop(0, 'rgba(56, 189, 248, 0.1)');
+      aurora1.addColorStop(0.5, 'rgba(167, 139, 250, 0.04)');
       aurora1.addColorStop(1, 'rgba(9, 9, 11, 0)');
       ctx.fillStyle = aurora1;
       ctx.fillRect(0, 0, w, h);
@@ -107,7 +105,7 @@ export function ContactCTAScene({ reducedMotion, onOpenContact }: ContactCTAScen
         h * 0.56 - driftY,
         Math.max(w, h) * 0.4
       );
-      aurora2.addColorStop(0, 'rgba(52, 211, 153, 0.1)');
+      aurora2.addColorStop(0, 'rgba(167, 139, 250, 0.11)');
       aurora2.addColorStop(1, 'rgba(9, 9, 11, 0)');
       ctx.fillStyle = aurora2;
       ctx.fillRect(0, 0, w, h);
@@ -126,16 +124,46 @@ export function ContactCTAScene({ reducedMotion, onOpenContact }: ContactCTAScen
     };
 
     resize();
+    drawFrame(0);
     window.addEventListener('resize', resize);
 
     if (reducedMotion) {
-      drawFrame(0);
       return () => window.removeEventListener('resize', resize);
     }
 
-    const unsubscribe = rafLoop.subscribe('contact-cta-scene', (t) => drawFrame(t), true);
+    let unsubscribe: (() => void) | null = null;
+    const startLoop = () => {
+      if (!unsubscribe) {
+        unsubscribe = rafLoop.subscribe('contact-cta-scene', (t) => drawFrame(t), true);
+      }
+    };
+    const stopLoop = () => {
+      if (unsubscribe) {
+        unsubscribe();
+        unsubscribe = null;
+      }
+    };
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              if (entries[0]?.isIntersecting) startLoop();
+              else stopLoop();
+            },
+            { rootMargin: '150px' }
+          )
+        : null;
+
+    if (observer) {
+      observer.observe(canvas);
+    } else {
+      startLoop();
+    }
+
     return () => {
-      unsubscribe();
+      observer?.disconnect();
+      stopLoop();
       window.removeEventListener('resize', resize);
     };
   }, [reducedMotion]);
@@ -143,7 +171,7 @@ export function ContactCTAScene({ reducedMotion, onOpenContact }: ContactCTAScen
   return (
     <section
       aria-label="Book a Strategy or Margin Audit"
-      className="relative flex w-full items-center justify-center overflow-hidden bg-[#09090B] px-5 py-16 sm:px-6 sm:py-24"
+      className="relative flex w-full items-center justify-center overflow-hidden bg-transparent px-5 py-16 sm:px-6 sm:py-24"
     >
       <canvas
         ref={canvasRef}
@@ -153,7 +181,7 @@ export function ContactCTAScene({ reducedMotion, onOpenContact }: ContactCTAScen
       />
 
       <div className="relative z-10 mx-auto flex max-w-[980px] flex-col items-center text-center">
-        <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#34D399]">
+        <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#A78BFA]">
           {COMPANY_CONFIG.shortName} · Senior Accountability
         </p>
         <h2 className="mt-4 text-3xl sm:text-5xl md:text-[3.75rem] font-extrabold tracking-[-0.035em] leading-[1.06] text-white">
@@ -176,10 +204,10 @@ export function ContactCTAScene({ reducedMotion, onOpenContact }: ContactCTAScen
               transform: `translate3d(${magOffset.x.toFixed(1)}px, ${magOffset.y.toFixed(1)}px, 0)`,
               transition:
                 magOffset.x === 0 && magOffset.y === 0
-                  ? 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, color 0.25s ease'
-                  : 'transform 0.1s ease-out, background-color 0.25s ease, color 0.25s ease',
+                  ? 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease'
+                  : 'transform 0.1s ease-out, box-shadow 0.25s ease',
             }}
-            className="group inline-flex min-h-[50px] items-center gap-2.5 rounded-full bg-white px-7 py-3 text-sm sm:text-base font-semibold text-[#09090B] shadow-[0_12px_40px_rgba(52,211,153,0.18)] hover:bg-[#34D399] hover:text-[#09090B] active:scale-[0.98] whitespace-nowrap cursor-pointer will-change-transform"
+            className="group inline-flex min-h-[50px] items-center gap-2.5 rounded-full bg-white px-7 py-3 text-sm sm:text-base font-semibold text-[#09090B] shadow-[0_12px_40px_rgba(167,139,250,0.22)] transition-[transform,box-shadow] duration-250 active:scale-[0.98] whitespace-nowrap cursor-pointer will-change-transform"
           >
             <span>Book a Strategy / Margin Audit</span>
             <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
@@ -198,9 +226,9 @@ export function ContactCTAScene({ reducedMotion, onOpenContact }: ContactCTAScen
           href={SOCIAL_LINKS.whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 inline-flex min-h-[44px] items-center gap-2 text-sm text-[#A1A1AA] transition-colors hover:text-[#34D399]"
+          className="mt-2 inline-flex min-h-[44px] items-center gap-2 text-sm text-[#A1A1AA] transition-colors hover:text-[#C4B5FD]"
         >
-          <MessageCircle className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
+          <MessageCircle className="h-4 w-4 text-[#A78BFA]" aria-hidden="true" />
           <span>
             or chat on WhatsApp ·{' '}
             <span className="font-mono tabular-nums text-white/90">

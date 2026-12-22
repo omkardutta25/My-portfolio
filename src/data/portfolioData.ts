@@ -21,11 +21,16 @@ export interface CompanyConfig {
     mainSite: string;
     about: string;
     contact: string;
-    /**
-     * Swap this single URL when moving Unit Economics to a custom domain path
-     * (e.g. 'https://desimuchads.in/services/unit-economics').
-     */
+    services: string;
+    work: string;
     unitEconomics: string;
+    metaGoogleAds: string;
+    socialMedia: string;
+    webDev: string;
+    branding: string;
+    ecommerce: string;
+    quickCommerce: string;
+    packaging: string;
   };
 }
 
@@ -88,7 +93,7 @@ export interface CertificationEntry {
 }
 
 export const COMPANY_CONFIG: CompanyConfig = {
-  name: 'DESI MUCHADS DIGITAL LLP',
+  name: 'DESI MUCHADS',
   shortName: 'Desi Muchads',
   tagline: 'Where Tech Meets Creativity',
   ethos: 'Personal Scale. Serious Craft.',
@@ -102,7 +107,16 @@ export const COMPANY_CONFIG: CompanyConfig = {
     mainSite: 'https://desimuchads.in',
     about: 'https://desimuchads.in/about',
     contact: 'https://desimuchads.in/contact',
-    unitEconomics: 'https://desimuchads-web.vercel.app/services/unit-economics',
+    services: 'https://desimuchads.in/services',
+    work: 'https://desimuchads.in/work',
+    unitEconomics: 'https://desimuchads.in/services',
+    metaGoogleAds: 'https://desimuchads.in/services/meta-google-ads',
+    socialMedia: 'https://desimuchads.in/services/social-media',
+    webDev: 'https://desimuchads.in/services/web-development',
+    branding: 'https://desimuchads.in/services/branding',
+    ecommerce: 'https://desimuchads.in/services/ecommerce-services',
+    quickCommerce: 'https://desimuchads.in/services/quick-commerce',
+    packaging: 'https://desimuchads.in/services/packaging-label',
   },
 };
 
@@ -127,27 +141,17 @@ export const EXECUTIVE_PROFILE = {
   location: COMPANY_CONFIG.locationLine,
   hqFull: `${COMPANY_CONFIG.hqLocation} · Presence in ${COMPANY_CONFIG.presence}`,
   summary:
-    'Co-founder & CFO at Desi Muchads Digital LLP — pairing business process analysis, data visualization, and consultative financial-product experience with hands-on execution across unit economics, growth operations, and digital systems.',
+    'Co-founder & CFO at Desi Muchads. I bring clear numbers, business process thinking, and reporting rigor to paid ads, e-commerce, and digital products.',
   languages: ['English', 'Hindi', 'Bengali', 'Assamese', 'Kannada'],
   interests: ['Playing Guitar', 'Singing', 'Photography', 'Cooking', 'Travelling'],
   socials: SOCIAL_LINKS,
 };
 
 /**
- * Verified Desi Muchads Digital LLP studio-wide proof points.
+ * Verified Desi Muchads studio-wide proof points.
  * Always display with explicit studio attribution — never as solo resume claims.
  */
 export const STUDIO_METRICS: StudioMetric[] = [
-  {
-    value: '5.8x',
-    label: 'Blended ROAS',
-    attribution: 'Desi Muchads studio metric',
-  },
-  {
-    value: 'Sub-₹350',
-    label: 'Customer Acquisition Cost',
-    attribution: 'Desi Muchads studio metric',
-  },
   {
     value: '33',
     label: 'Flagships Shipped',
@@ -164,59 +168,59 @@ export const STUDIO_DISCIPLINES: StudioDiscipline[] = [
   {
     id: 'unit-economics',
     index: '01',
-    title: 'CFO-Led Unit Economics & Margin Auditing',
-    subtitle: 'Directly led by Omkar Dutta — margin clarity, CAC/LTV discipline, and decision reporting.',
-    href: COMPANY_CONFIG.links.unitEconomics,
+    title: 'Unit Economics & Margin Auditing',
+    subtitle: 'Led by Omkar — clear pricing, profit margins, and spend accountability.',
+    href: COMPANY_CONFIG.links.services,
     ledByOmkar: true,
   },
   {
     id: 'paid-ads',
     index: '02',
     title: 'Paid Ads (Meta & Google Ads)',
-    subtitle: 'Full-funnel acquisition architectures engineered for measurable ROI.',
-    href: COMPANY_CONFIG.links.mainSite,
+    subtitle: 'Focused ad campaigns built for real sales, not vanity clicks.',
+    href: COMPANY_CONFIG.links.metaGoogleAds,
   },
   {
     id: 'social-media',
     index: '03',
     title: 'Social Media Management',
-    subtitle: 'Brand storytelling, retention calendars, and creative consistency.',
-    href: COMPANY_CONFIG.links.mainSite,
+    subtitle: 'Consistent content and storytelling that builds audience trust.',
+    href: COMPANY_CONFIG.links.socialMedia,
   },
   {
     id: 'web-erp-seo',
     index: '04',
-    title: 'Web, Next.js/React Storefronts, Custom ERP & Technical SEO',
-    subtitle: 'Fast, resilient software systems and crawl-ready storefronts.',
-    href: COMPANY_CONFIG.links.mainSite,
+    title: 'Websites, Custom ERP & Technical SEO',
+    subtitle: 'Fast Next.js/React storefronts and clean internal software.',
+    href: COMPANY_CONFIG.links.webDev,
   },
   {
     id: 'branding',
     index: '05',
-    title: 'Branding & Visual Identity Systems',
-    subtitle: 'Distinctive design languages built to stand apart in crowded categories.',
-    href: COMPANY_CONFIG.links.mainSite,
+    title: 'Branding & Visual Identity',
+    subtitle: 'Clear brand design that stands out in crowded markets.',
+    href: COMPANY_CONFIG.links.branding,
   },
   {
     id: 'ecommerce-cro',
     index: '06',
-    title: 'E-Commerce & Shopify CRO Services',
-    subtitle: 'Conversion-focused journeys removing friction from first visit to checkout.',
-    href: COMPANY_CONFIG.links.mainSite,
+    title: 'E-Commerce & Shopify CRO',
+    subtitle: 'Simpler shopping journeys that turn more visitors into buyers.',
+    href: COMPANY_CONFIG.links.ecommerce,
   },
   {
     id: 'quick-commerce',
     index: '07',
     title: 'Quick Commerce Scaling',
-    subtitle: 'Category positioning and demand execution across Blinkit, Zepto, and Instamart.',
-    href: COMPANY_CONFIG.links.mainSite,
+    subtitle: 'Growth and positioning on Blinkit, Zepto, and Instamart.',
+    href: COMPANY_CONFIG.links.quickCommerce,
   },
   {
     id: 'packaging',
     index: '08',
     title: 'Packaging & Label Production',
-    subtitle: 'Shelf-ready physical identity systems aligned with D2C brand economics.',
-    href: COMPANY_CONFIG.links.mainSite,
+    subtitle: 'Shelf-ready packaging designed around product unit costs.',
+    href: COMPANY_CONFIG.links.packaging,
   },
 ];
 
@@ -224,88 +228,54 @@ export const CAPABILITY_PILLARS: CapabilityPillar[] = [
   {
     id: 'analytics-reporting',
     index: '01',
-    title: 'Business Process, Analytics & Reporting',
-    sourceLabel: 'PGDM · Cloud Counselage · Power BI Workshop',
-    skills: [
-      'Data Analysis & Interpretation',
-      'Data Visualization & Reporting',
-      'Decision-Making Support',
-      'Market & Competitor Analysis',
-      'Analytical Thinking',
-    ],
-    tools: ['SQL', 'Python', 'Power BI', 'Microsoft Excel', 'PowerPoint'],
-    clientValue:
-      'Turns scattered acquisition, ops, and finance inputs into clear dashboards and margin-grounded decision briefs.',
+    title: 'Analytics & Reporting',
+    sourceLabel: 'PGDM · Cloud Counselage',
+    skills: ['Data Analysis', 'Visualization & Reporting', 'Market Research', 'Decision Support'],
+    tools: ['SQL', 'Python', 'Power BI', 'Excel'],
+    clientValue: 'Turns raw sales and ad numbers into simple dashboards and clear next steps.',
   },
   {
     id: 'client-advisory',
     index: '02',
-    title: 'Financial Product Advisory & Client Enablement',
-    sourceLabel: 'Teleperformance (Kotak Business Loan) · Inside Sales Resume',
-    skills: [
-      'Consultative Financial Advisory',
-      'Client Onboarding & Enablement',
-      'Client Engagement & Objection Handling',
-      'Building Customer Relationships',
-      'Cold Calling & Email Outreach',
-    ],
+    title: 'Client Advisory & Onboarding',
+    sourceLabel: 'Teleperformance · Kotak Business Loan',
+    skills: ['Consultative Sales', 'Client Onboarding', 'Relationship Building', 'Objection Handling'],
     tools: ['CRM Tools'],
-    clientValue:
-      'Anchors founder conversations in plain commercial language — aligning onboarding, expectations, and retention early.',
+    clientValue: 'Keeps business conversations clear, honest, and focused on real goals from day one.',
   },
   {
     id: 'process-agile',
     index: '03',
-    title: 'Product Thinking, Agile & Execution',
-    sourceLabel: 'Cloud Counselage · NPTEL (IIT Kanpur) · Scaled Agile · ASM',
-    skills: [
-      'Business Process Analysis',
-      'Process Flowchart Creation',
-      'Product Design & Roadmap',
-      'Agile & Scrum Methodologies',
-      'Project Management & Task Distribution',
-    ],
-    tools: ['Process Diagrams', 'Workflow Documentation'],
-    clientValue:
-      'Maps operational bottlenecks and runs disciplined sprints across paid media, engineering, and quick-commerce delivery.',
+    title: 'Process Mapping & Delivery',
+    sourceLabel: 'Cloud Counselage · Agile Training',
+    skills: ['Process Analysis', 'Flowcharts', 'Product Roadmaps', 'Agile & Scrum'],
+    tools: ['Workflow Diagrams', 'Documentation'],
+    clientValue: 'Removes bottlenecks and keeps marketing, web, and commerce teams on schedule.',
   },
   {
     id: 'marketing-comm',
     index: '04',
-    title: 'Marketing Strategy & Brand Communication',
-    sourceLabel: 'Klay Barista Cafe Live Project · Marketing & Inside Sales Resumes',
-    skills: [
-      'Marketing Communication',
-      'Understanding Customer Expectations',
-      'Content & Collateral Creation',
-      'Marketing Collaboration',
-      'Event Planning & Coordination',
-    ],
-    tools: ['Canva & Visual Design Tools'],
-    clientValue:
-      'Keeps creative collateral, pitch decks, and campaign narratives tightly coupled to customer expectations.',
+    title: 'Marketing & Brand Communication',
+    sourceLabel: 'Klay Barista Live Project',
+    skills: ['Customer Insights', 'Content & Collateral', 'Campaign Messaging', 'Coordination'],
+    tools: ['Canva', 'Visual Decks'],
+    clientValue: 'Connects creative ideas directly to what customers actually care about.',
   },
   {
     id: 'ai-foundations',
     index: '05',
-    title: 'AI-Assisted Operations & Technical Foundations',
-    sourceLabel: 'BCA (Computer Applications) · Office Master Workshop',
-    skills: [
-      'Computer Applications Foundation',
-      'AI in Business Workflows',
-      'Structured Documentation',
-      'Problem Solving & Critical Thinking',
-    ],
+    title: 'Tech & AI Workflows',
+    sourceLabel: 'BCA · Power BI Workshop',
+    skills: ['Computer Applications', 'AI in Business', 'Structured Research', 'Problem Solving'],
     tools: ['ChatGPT', 'Power BI'],
-    clientValue:
-      'Accelerates research, reporting synthesis, and practical scoping alongside Desi Muchads engineering teams.',
+    clientValue: 'Speeds up research, reporting, and planning with practical everyday tools.',
   },
 ];
 
 export const EXPERIENCE_TIMELINE: ExperienceEntry[] = [
   {
     id: 'desi-muchads',
-    organization: 'DESI MUCHADS DIGITAL LLP',
+    organization: 'DESI MUCHADS',
     entityTag: 'Executive Leadership · Current Studio',
     role: 'Co-founder & Chief Financial Officer (CFO)',
     period: 'Current',
@@ -384,29 +354,15 @@ export const EDUCATION_LIST: EducationEntry[] = [
     institution: 'MS Ramaiah Institute of Management (MSRIM)',
     degree: 'P.G.D.M. — Marketing, Business Analytics & Data Science',
     period: '2023 – 2025',
-    score: 'CGPA: 7.27 / 10',
-    note: 'Nominated as Head of the COSCA Club at MSRIM.',
+    score: '',
+    note: 'COSCA Club Head at MSRIM.',
   },
   {
     id: 'msrcasc-bca',
     institution: 'MS Ramaiah College of Arts Science & Commerce',
     degree: 'BCA — Computer Applications (Full Time)',
     period: '2017 – 2020',
-    score: 'Percentage: 55 / 100',
-  },
-  {
-    id: 'kvs-12',
-    institution: 'Kendriya Vidyalaya Sangathan, Dibrugarh',
-    degree: '12th Standard · CBSE',
-    period: '2017',
-    score: 'Percentage: 54.20 / 100',
-  },
-  {
-    id: 'kvs-10',
-    institution: 'Kendriya Vidyalaya Sangathan, Karnataka',
-    degree: '10th Standard · CBSE',
-    period: '2015',
-    score: 'CGPA: 6 / 10',
+    score: '',
   },
 ];
 
@@ -446,18 +402,8 @@ export const CERTIFICATIONS_LIST: CertificationEntry[] = [
 export const LEADERSHIP_AND_HONORS = [
   {
     id: 'cosca',
-    title: 'Nominated as Head of the COSCA Club',
+    title: 'COSCA Club Head',
     organization: 'MS Ramaiah Institute of Management (MSRIM)',
-  },
-  {
-    id: 'college-fest',
-    title: 'Core Team, Event Organizer & Volunteer',
-    organization: 'College Fest & Campus Events',
-  },
-  {
-    id: 'solo-singing',
-    title: '1st Prize — Solo Singing',
-    organization: 'Club Events',
   },
 ];
 

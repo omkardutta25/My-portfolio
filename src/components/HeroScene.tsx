@@ -1,136 +1,100 @@
-import { useEffect, useRef } from 'react';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { COMPANY_CONFIG, EXECUTIVE_PROFILE, STUDIO_METRICS } from '../data/portfolioData';
-import { clamp, lerp } from '../utils/math';
-import { rafLoop } from '../utils/rafLoop';
 
 interface HeroSceneProps {
   reducedMotion: boolean;
 }
 
 export function HeroScene({ reducedMotion }: HeroSceneProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pointerRef = useRef({ x: 0.5, y: 0.42, targetX: 0.5, targetY: 0.42 });
+  const headlineRef = useRef<HTMLDivElement>(null);
+  const [hoverFX, setHoverFX] = useState({
+    active: false,
+    x: 50,
+    y: 50,
+  });
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+  const handleHeadlineMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch' || !headlineRef.current) return;
+    const rect = headlineRef.current.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+    setHoverFX({
+      active: true,
+      x: nx * 100,
+      y: ny * 100,
+    });
+  };
 
-    const resize = () => {
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = parent.clientWidth;
-      const h = parent.clientHeight;
-      canvas.width = Math.max(1, Math.floor(w * dpr));
-      canvas.height = Math.max(1, Math.floor(h * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const drawFrame = (time: number, dt: number) => {
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      const w = parent.clientWidth;
-      const h = parent.clientHeight;
-
-      pointerRef.current.x = lerp(pointerRef.current.x, pointerRef.current.targetX, Math.min(1, dt * 5));
-      pointerRef.current.y = lerp(pointerRef.current.y, pointerRef.current.targetY, Math.min(1, dt * 5));
-
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#09090B';
-      ctx.fillRect(0, 0, w, h);
-
-      // Smooth organic ambient aura following hover — zero boxy gridlines
-      const driftX = reducedMotion ? 0 : Math.sin(time * 0.25) * w * 0.04;
-      const driftY = reducedMotion ? 0 : Math.cos(time * 0.2) * h * 0.03;
-      const spotX = pointerRef.current.x * w + driftX;
-      const spotY = pointerRef.current.y * h + driftY;
-      const radius = Math.max(w, h) * 0.58;
-
-      const glow = ctx.createRadialGradient(spotX, spotY, 0, spotX, spotY, radius);
-      glow.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
-      glow.addColorStop(0.35, 'rgba(52, 211, 153, 0.065)');
-      glow.addColorStop(0.68, 'rgba(167, 139, 250, 0.035)');
-      glow.addColorStop(1, 'rgba(9, 9, 11, 0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, w, h);
-
-      // Secondary subtle bottom ambient glow for smooth continuity into the next section
-      const baseGlow = ctx.createRadialGradient(w * 0.5, h * 0.95, 0, w * 0.5, h * 0.95, w * 0.55);
-      baseGlow.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
-      baseGlow.addColorStop(1, 'rgba(9, 9, 11, 0)');
-      ctx.fillStyle = baseGlow;
-      ctx.fillRect(0, 0, w, h);
-    };
-
-    resize();
-    window.addEventListener('resize', resize);
-
-    const handlePointerMove = (e: PointerEvent) => {
-      if (reducedMotion) return;
-      pointerRef.current.targetX = clamp(e.clientX / Math.max(1, window.innerWidth), 0, 1);
-      pointerRef.current.targetY = clamp(e.clientY / Math.max(1, window.innerHeight), 0, 1);
-    };
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-
-    if (reducedMotion) {
-      drawFrame(0, 0.016);
-      return () => {
-        window.removeEventListener('resize', resize);
-        window.removeEventListener('pointermove', handlePointerMove);
-      };
-    }
-
-    const unsubscribe = rafLoop.subscribe('hero-scene', drawFrame, true);
-    return () => {
-      unsubscribe();
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', handlePointerMove);
-    };
-  }, [reducedMotion]);
+  const handleHeadlineLeave = () => {
+    setHoverFX((prev) => ({
+      ...prev,
+      active: false,
+    }));
+  };
 
   return (
     <section
       aria-label="Executive Introduction"
-      className="relative flex min-h-[88svh] w-full items-center justify-center overflow-hidden bg-[#09090B] pt-20 pb-16 sm:pt-24 sm:pb-20"
+      className="relative flex min-h-[82svh] w-full items-center justify-center overflow-hidden bg-transparent pt-24 pb-14 sm:pt-28 sm:pb-16"
     >
-      <canvas
-        ref={canvasRef}
-        data-testid="hero-canvas"
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full"
-      />
-
-      {/* Seamless bottom atmospheric fade into Section 2 */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#09090B]"
-      />
-
       <div className="relative z-10 mx-auto max-w-[1040px] px-5 sm:px-6 text-center">
         <p className="mb-5 font-mono text-[11px] sm:text-xs tracking-[0.04em] text-[#A1A1AA]">
           {EXECUTIVE_PROFILE.name} · {EXECUTIVE_PROFILE.shortTitle}, {COMPANY_CONFIG.shortName}
         </p>
 
-        <h1 className="narrative-headline text-white">
-          <span className="block overflow-hidden pb-1">
-            <span className="hero-line-reveal block text-[#E4E4E7]">
-              Financial rigor behind
+        {/* Seamless pure-typography hover sheen — zero box edges, zero borders, zero clipping */}
+        <div
+          ref={headlineRef}
+          onPointerMove={handleHeadlineMove}
+          onPointerEnter={handleHeadlineMove}
+          onPointerLeave={handleHeadlineLeave}
+          data-cursor="hover"
+          data-sheen-native="true"
+          className="relative mx-auto inline-block select-none"
+        >
+          <h1
+            className="narrative-headline relative text-white transition-[text-shadow] duration-300"
+            style={{
+              textShadow:
+                hoverFX.active && !reducedMotion
+                  ? '0 0 36px rgba(56, 189, 248, 0.22)'
+                  : 'none',
+            }}
+          >
+            <span className="block pb-1">
+              <span className="hero-line-reveal block text-[#E4E4E7]">
+                Financial rigor behind
+              </span>
             </span>
-          </span>
-          <span className="block overflow-hidden pb-2">
-            <span className="hero-line-reveal-delay block text-white">
-              creative growth &amp; tech.
+            <span className="block pb-2">
+              <span className="hero-line-reveal-delay block text-white">
+                creative growth &amp; tech.
+              </span>
             </span>
-          </span>
-        </h1>
+          </h1>
 
-        <p className="mx-auto mt-5 max-w-[60ch] text-sm sm:text-base md:text-[17px] leading-[1.65] text-[#A1A1AA]">
-          Co-founder &amp; CFO of {COMPANY_CONFIG.name}. Anchoring paid media,
-          commerce, and engineering in unit economics, margin discipline, and
-          clear reporting.
+          {/* Cursor-following gradient sheen strictly masked inside the letterforms */}
+          <span
+            aria-hidden="true"
+            style={
+              {
+                '--hx': `${hoverFX.x.toFixed(2)}%`,
+                '--hy': `${hoverFX.y.toFixed(2)}%`,
+                opacity: hoverFX.active && !reducedMotion ? 1 : 0,
+                transition: 'opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1)',
+              } as React.CSSProperties
+            }
+            className="hero-headline-sheen narrative-headline pointer-events-none absolute inset-0"
+          >
+            <span className="block pb-1">Financial rigor behind</span>
+            <span className="block pb-2">creative growth &amp; tech.</span>
+          </span>
+        </div>
+
+        <p className="mx-auto mt-5 max-w-[56ch] text-sm sm:text-base md:text-[17px] leading-[1.65] text-[#A1A1AA]">
+          Co-founder &amp; CFO at {COMPANY_CONFIG.shortName}. I help brands grow with clear
+          numbers, profitable ads, and fast digital systems.
         </p>
 
         {/* Primary & Secondary CTAs */}
@@ -155,11 +119,11 @@ export function HeroScene({ reducedMotion }: HeroSceneProps) {
           </a>
         </div>
 
-        {/* Clean 2x2 mobile / inline desktop Studio Metrics */}
-        <div className="mt-9 sm:mt-11 flex flex-col items-center gap-2">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-3 sm:gap-y-1 font-mono text-[11px] sm:text-xs tabular-nums text-[#E4E4E7]">
+        {/* Clean symmetric Studio Metrics (Flagships Shipped & PageSpeed Core Score) */}
+        <div className="mt-10 sm:mt-12 flex flex-col items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[11px] sm:text-xs tabular-nums text-[#E4E4E7]">
             {STUDIO_METRICS.map((m, idx) => (
-              <span key={m.label} className="inline-flex items-center justify-center gap-3">
+              <span key={m.label} className="inline-flex items-center justify-center gap-6">
                 <span className="flex flex-col items-center text-center sm:inline">
                   <strong className="font-semibold text-white">{m.value}</strong>{' '}
                   <span className="text-[#A1A1AA]">{m.label}</span>
@@ -176,12 +140,6 @@ export function HeroScene({ reducedMotion }: HeroSceneProps) {
             {COMPANY_CONFIG.shortName} studio metrics · {COMPANY_CONFIG.tagline}
           </p>
         </div>
-
-        {!reducedMotion && (
-          <div className="mt-12 flex flex-col items-center gap-1.5 text-[#A1A1AA]">
-            <ChevronDown className="scroll-indicator-float h-4 w-4 text-[#71717A]" aria-hidden="true" />
-          </div>
-        )}
       </div>
     </section>
   );

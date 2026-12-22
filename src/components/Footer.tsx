@@ -40,9 +40,9 @@ const SOCIAL_CARDS: SocialCardConfig[] = [
     handle: SOCIAL_LINKS.whatsappDisplay,
     href: SOCIAL_LINKS.whatsappUrl,
     ariaLabel: `Chat with Omkar Dutta on WhatsApp at ${SOCIAL_LINKS.whatsappDisplay}`,
-    accentColor: '#34D399',
-    hoverBorder: 'rgba(52, 211, 153, 0.45)',
-    hoverBg: 'rgba(52, 211, 153, 0.06)',
+    accentColor: '#A78BFA',
+    hoverBorder: 'rgba(167, 139, 250, 0.45)',
+    hoverBg: 'rgba(167, 139, 250, 0.06)',
   },
 ];
 
@@ -135,7 +135,7 @@ function InteractiveSocialHandle({ profile }: { profile: SocialCardConfig }) {
 
 export function Footer() {
   return (
-    <footer className="no-print pb-safe bg-[#09090B] px-5 sm:px-6 pb-14 pt-6 text-[#A1A1AA]">
+    <footer className="no-print pb-safe bg-transparent px-5 sm:px-6 pb-14 pt-6 text-[#A1A1AA]">
       <div className="mx-auto max-w-[980px] border-t border-white/[0.08] pt-10">
         {/* Interactive Social Media Handles Grid */}
         <nav
@@ -168,7 +168,7 @@ export function Footer() {
                 href={SOCIAL_LINKS.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#34D399] transition-colors"
+                className="hover:text-[#A78BFA] transition-colors"
               >
                 {EXECUTIVE_PROFILE.phoneDisplay}
               </a>
@@ -193,12 +193,12 @@ export function Footer() {
               About
             </a>
             <a
-              href={COMPANY_CONFIG.links.unitEconomics}
+              href={COMPANY_CONFIG.links.services}
               target="_blank"
               rel="noopener noreferrer"
-              className="link-underline hover:text-[#34D399] transition-colors"
+              className="link-underline hover:text-[#A78BFA] transition-colors"
             >
-              Unit Economics
+              Services
             </a>
             <a
               href={COMPANY_CONFIG.links.contact}

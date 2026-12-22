@@ -3,8 +3,10 @@ import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import {
   CAPABILITY_PILLARS,
   COMPANY_CONFIG,
+  EDUCATION_LIST,
   EXPERIENCE_TIMELINE,
   ExperienceEntry,
+  LEADERSHIP_AND_HONORS,
   STUDIO_DISCIPLINES,
   STUDIO_METRICS,
 } from '../data/portfolioData';
@@ -60,7 +62,7 @@ function ExperienceRow({ entry }: { entry: ExperienceEntry }) {
           <ul className="space-y-2 text-sm leading-[1.6] text-[#D4D4D8]">
             {entry.highlights.map((item) => (
               <li key={item} className="flex gap-2.5">
-                <span aria-hidden="true" className="text-[#34D399] shrink-0">
+                <span aria-hidden="true" className="text-[#A78BFA] shrink-0">
                   —
                 </span>
                 <span>{item}</span>
@@ -88,7 +90,7 @@ export function WorkSection() {
     <section
       id="work"
       aria-label="Executive Profile, Capabilities, and Experience"
-      className="relative bg-[#09090B] px-5 py-20 text-white scroll-mt-16 sm:px-6 sm:py-[112px]"
+      className="relative bg-transparent px-5 py-20 text-white scroll-mt-16 sm:px-6 sm:py-[112px]"
     >
       <div className="mx-auto max-w-[980px] space-y-24 sm:space-y-28">
         {/* 1. Studio-Wide Proof Strip (Explicitly attributed to Desi Muchads) */}
@@ -105,7 +107,7 @@ export function WorkSection() {
             </span>
           </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-8 max-w-[560px]">
             {STUDIO_METRICS.map((metric) => (
               <div key={metric.label} className="min-w-0">
                 <p className="text-3xl font-extrabold tracking-[-0.03em] tabular-nums text-white sm:text-4xl">
@@ -125,17 +127,15 @@ export function WorkSection() {
         {/* 2. Strategic Alignment — Why a CFO Sits at the Core of Growth */}
         <div aria-labelledby="alignment-heading">
           <div className="max-w-[68ch]">
-            <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#34D399]">
+            <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#A78BFA]">
               Strategic Alignment · {COMPANY_CONFIG.tagline}
             </p>
             <h2 id="alignment-heading" className="section-headline mt-3 text-white">
               Why a CFO sits at the core of growth
             </h2>
             <p className="mt-4 text-base leading-[1.7] text-[#A1A1AA] sm:text-[17px]">
-              Creative campaigns and fast storefronts only compound when backed by disciplined unit
-              economics. At {COMPANY_CONFIG.name}, I pair business process analysis, structured
-              reporting, and consultative financial-product communication with senior studio
-              accountability — so every discipline scales toward real margin, not vanity metrics.
+              Great marketing and fast websites only pay off when the numbers work. At{' '}
+              {COMPANY_CONFIG.shortName}, I keep campaigns, pricing, and reporting grounded in real profit.
             </p>
           </div>
 
@@ -158,7 +158,7 @@ export function WorkSection() {
                       {discipline.ledByOmkar && (
                         <>
                           {' '}
-                          <span className="ml-1 font-mono text-[11px] font-normal text-[#34D399]">
+                          <span className="ml-1 font-mono text-[11px] font-normal text-[#A78BFA]">
                             · Directly led
                           </span>
                         </>
@@ -179,12 +179,12 @@ export function WorkSection() {
 
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
             <a
-              href={COMPANY_CONFIG.links.unitEconomics}
+              href={COMPANY_CONFIG.links.services}
               target="_blank"
               rel="noopener noreferrer"
-              className="link-underline min-h-[40px] font-medium text-[#34D399] hover:text-white"
+              className="link-underline min-h-[40px] font-medium text-[#A78BFA] hover:text-white"
             >
-              <span>Unit Economics Service</span>
+              <span>All Studio Services</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
             <a
@@ -202,24 +202,23 @@ export function WorkSection() {
               rel="noopener noreferrer"
               className="link-underline min-h-[40px] text-[#D4D4D8] hover:text-white"
             >
-              <span>Book Strategy / Audit</span>
+              <span>Book a Call</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
         </div>
 
-        {/* 3. Expertise & Capabilities Matrix (Verified Resumes -> Client Value) */}
+        {/* 3. Expertise & Capabilities Matrix */}
         <div aria-labelledby="capabilities-heading">
-          <div className="max-w-[65ch]">
+          <div className="max-w-[62ch]">
             <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#A1A1AA]">
-              From Resumes to Client Value
+              Core Skills
             </p>
             <h2 id="capabilities-heading" className="section-headline mt-3 text-white">
-              Expertise &amp; capabilities matrix
+              What I bring to the table
             </h2>
             <p className="mt-3 text-base leading-[1.65] text-[#A1A1AA]">
-              Consolidated across verified academic, internship, project, and commercial records —
-              mapped directly to how they strengthen client engagements and studio operations.
+              Key skills built across my studies, internship, live project, and client-facing roles.
             </p>
           </div>
 
@@ -274,6 +273,58 @@ export function WorkSection() {
             {EXPERIENCE_TIMELINE.map((entry) => (
               <ExperienceRow key={entry.id} entry={entry} />
             ))}
+          </div>
+        </div>
+
+        {/* 5. Education & Campus Leadership (PGDM & BCA without marks + COSCA Club Head at MSRIM) */}
+        <div aria-labelledby="education-heading" className="grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-14">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#A1A1AA]">
+              Academic Background
+            </p>
+            <h2 id="education-heading" className="section-headline mt-3 text-white">
+              Education
+            </h2>
+
+            <div className="mt-8 border-t border-white/[0.08]">
+              {EDUCATION_LIST.map((edu) => (
+                <div key={edu.id} className="border-b border-white/[0.08] py-5">
+                  <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+                    <h3 className="text-[15px] font-bold tracking-[-0.015em] text-white sm:text-base">
+                      {edu.institution}
+                    </h3>
+                    <span className="font-mono text-xs tabular-nums text-[#71717A] shrink-0">
+                      {edu.period}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm text-[#D4D4D8]">{edu.degree}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#A78BFA]">
+              Campus Leadership
+            </p>
+            <h2 className="section-headline mt-3 text-white">
+              Leadership
+            </h2>
+
+            <div className="mt-8 border-t border-white/[0.08]">
+              {LEADERSHIP_AND_HONORS.map((item) => (
+                <div key={item.id} className="border-b border-white/[0.08] py-5">
+                  <h3 className="text-[15px] font-bold tracking-[-0.015em] text-white sm:text-base">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1 text-sm text-[#D4D4D8]">{item.organization}</p>
+                  <p className="mt-2 max-w-[46ch] text-sm leading-[1.6] text-[#A1A1AA]">
+                    Served as Head of the COSCA Club at MSRIM, leading student coordination,
+                    communication, and team collaboration across club initiatives.
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react';
 import {
-  createTapBurst,
-  createTrailOrb,
-  stepParticles,
+  createSmoothGlowState,
+  createTapRipple,
   stepRipples,
-  stepTrailOrbs,
-  TapParticle,
+  stepSmoothGlow,
+  stepTapGlows,
+  TapGlow,
   TapRipple,
-  TrailOrb,
 } from '../utils/touchFx';
 import { rafLoop } from '../utils/rafLoop';
 
@@ -17,9 +16,10 @@ interface TouchFeedbackFXProps {
 
 /**
  * Mobile & touch-screen interactive ambient layer:
- * - On tap/touchstart: emits an eye-catching dual ripple + radial micro-sparkle burst + soft flash orb.
- * - On touch-drag & mobile scroll: paints a smooth luminous purple/cyan hover-like trail mirroring desktop aura.
- * - Uses passive listeners and auto-pauses its rAF loop when idle (zero scroll blocking, zero battery drain).
+ * - On tap: emits a calm, translucent ripple + soft hover-like pastel glow (no firecracker sparks).
+ * - On scroll & touch-drag: drives one continuous, exponentially smoothed radial aura
+ *   matching the site's soft purple/sky hover sheen — zero discrete "dot dot dot" stamping.
+ * - Uses passive listeners and auto-pauses its rAF loop when idle.
  */
 export function TouchFeedbackFX({ reducedMotion }: TouchFeedbackFXProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -31,14 +31,11 @@ export function TouchFeedbackFX({ reducedMotion }: TouchFeedbackFXProps) {
     if (!ctx) return;
 
     let ripples: TapRipple[] = [];
-    let particles: TapParticle[] = [];
-    let orbs: TrailOrb[] = [];
+    let glows: TapGlow[] = [];
+    let smooth = createSmoothGlowState(window.innerWidth * 0.5, window.innerHeight * 0.45);
     let unsubscribe: (() => void) | null = null;
-    let lastTouchOrbAt = 0;
     let lastScrollY = window.scrollY;
-    let lastScrollOrbAt = 0;
-    let activeTouchX = window.innerWidth * 0.5;
-    let activeTouchY = window.innerHeight * 0.5;
+    let isDragging = false;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -47,30 +44,64 @@ export function TouchFeedbackFX({ reducedMotion }: TouchFeedbackFXProps) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
+    const drawSoftAura = (x: number, y: number, radius: number, alpha: number, phase: number) => {
+      if (alpha <= 0.002) return;
+
+      // Primary soft translucent purple/lilac spotlight mirroring hero hover sheen
+      const primary = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      primary.addColorStop(0, `rgba(167, 139, 250, ${(alpha * 0.42).toFixed(3)})`);
+      primary.addColorStop(0.38, `rgba(192, 132, 252, ${(alpha * 0.22).toFixed(3)})`);
+      primary.addColorStop(0.72, `rgba(56, 189, 248, ${(alpha * 0.1).toFixed(3)})`);
+      primary.addColorStop(1, 'rgba(9, 9, 11, 0)');
+      ctx.fillStyle = primary;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Secondary wide counter-drifting sky-blue wash for silky continuous atmosphere
+      const ox = x + Math.sin(phase) * 56;
+      const oy = y + Math.cos(phase * 0.8) * 34;
+      const secondaryRadius = radius * 1.2;
+      const secondary = ctx.createRadialGradient(ox, oy, 0, ox, oy, secondaryRadius);
+      secondary.addColorStop(0, `rgba(56, 189, 248, ${(alpha * 0.2).toFixed(3)})`);
+      secondary.addColorStop(0.55, `rgba(167, 139, 250, ${(alpha * 0.08).toFixed(3)})`);
+      secondary.addColorStop(1, 'rgba(9, 9, 11, 0)');
+      ctx.fillStyle = secondary;
+      ctx.beginPath();
+      ctx.arc(ox, oy, secondaryRadius, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
     const drawFrame = (_time: number, dt: number) => {
       const w = window.innerWidth;
       const h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
 
-      // Step physics
-      orbs = stepTrailOrbs(orbs, dt);
+      // Step continuous scroll/drag aura and calm tap effects
+      smooth = stepSmoothGlow(smooth, dt);
+      glows = stepTapGlows(glows, dt);
       ripples = stepRipples(ripples, dt);
-      particles = stepParticles(particles, dt);
 
-      // Draw luminous hover-like trail orbs
-      for (const orb of orbs) {
-        const grad = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, orb.radius);
-        const rgb = orb.color === '#38BDF8' ? '56,189,248' : '167,139,250';
-        grad.addColorStop(0, `rgba(${rgb}, ${(orb.alpha * 0.95).toFixed(3)})`);
-        grad.addColorStop(0.45, `rgba(192,132,252, ${(orb.alpha * 0.4).toFixed(3)})`);
-        grad.addColorStop(1, 'rgba(9,9,11,0)');
+      // Draw continuous smooth scrolling glow (single silky ambient wave, never discrete dots)
+      if (smooth.energy > 0.002) {
+        const radius = Math.min(w, h) * 0.58 + smooth.energy * 110;
+        drawSoftAura(smooth.x, smooth.y, radius, smooth.energy * 0.45, smooth.phase);
+      }
+
+      // Draw soft hover-like tap glow blooms
+      for (const g of glows) {
+        const grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.radius);
+        grad.addColorStop(0, `rgba(167, 139, 250, ${(g.alpha * 0.72).toFixed(3)})`);
+        grad.addColorStop(0.42, `rgba(56, 189, 248, ${(g.alpha * 0.36).toFixed(3)})`);
+        grad.addColorStop(0.75, `rgba(192, 132, 252, ${(g.alpha * 0.16).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(9, 9, 11, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(orb.x, orb.y, orb.radius, 0, Math.PI * 2);
+        ctx.arc(g.x, g.y, g.radius, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Draw expanding concentric tap ripples
+      // Draw clean translucent concentric tap ripples
       for (const r of ripples) {
         ctx.save();
         ctx.strokeStyle = r.color;
@@ -82,21 +113,14 @@ export function TouchFeedbackFX({ reducedMotion }: TouchFeedbackFXProps) {
         ctx.restore();
       }
 
-      // Draw crisp radial tap spark particles
-      for (const pt of particles) {
-        ctx.save();
-        ctx.fillStyle = pt.color;
-        ctx.globalAlpha = Math.max(0, pt.alpha);
-        ctx.shadowColor = pt.color;
-        ctx.shadowBlur = 10;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Auto-sleep loop when all animations finish
-      if (orbs.length === 0 && ripples.length === 0 && particles.length === 0 && unsubscribe) {
+      // Auto-sleep loop when idle
+      if (
+        smooth.energy <= 0.002 &&
+        smooth.targetEnergy <= 0.002 &&
+        glows.length === 0 &&
+        ripples.length === 0 &&
+        unsubscribe
+      ) {
         ctx.clearRect(0, 0, w, h);
         unsubscribe();
         unsubscribe = null;
@@ -116,42 +140,43 @@ export function TouchFeedbackFX({ reducedMotion }: TouchFeedbackFXProps) {
       );
     };
 
-    const triggerBurst = (x: number, y: number) => {
-      activeTouchX = x;
-      activeTouchY = y;
-      const burst = createTapBurst(x, y, 12);
-      ripples.push(...burst.ripples);
-      particles.push(...burst.particles);
-      orbs.push(burst.orb);
-      // Cap arrays tightly for smooth low-end mobile performance
-      if (ripples.length > 10) ripples = ripples.slice(-10);
-      if (particles.length > 48) particles = particles.slice(-48);
-      if (orbs.length > 12) orbs = orbs.slice(-12);
+    const triggerTap = (x: number, y: number) => {
+      smooth.targetX = x;
+      smooth.targetY = y;
+      smooth.targetEnergy = Math.max(smooth.targetEnergy, 0.34);
+
+      const { ripples: nextRipples, glow } = createTapRipple(x, y);
+      ripples.push(...nextRipples);
+      glows.push(glow);
+      if (ripples.length > 8) ripples = ripples.slice(-8);
+      if (glows.length > 6) glows = glows.slice(-6);
       ensureLoop();
     };
 
     const handleTouchStart = (e: TouchEvent) => {
       const touch = e.touches[0];
       if (!touch) return;
-      triggerBurst(touch.clientX, touch.clientY);
+      isDragging = true;
+      triggerTap(touch.clientX, touch.clientY);
+    };
+
+    const handleTouchEnd = () => {
+      isDragging = false;
     };
 
     const handlePointerDown = (e: PointerEvent) => {
       if (e.pointerType === 'touch' || e.pointerType === 'pen') {
-        triggerBurst(e.clientX, e.clientY);
+        isDragging = true;
+        triggerTap(e.clientX, e.clientY);
       }
     };
 
     const handleTouchMove = (e: TouchEvent) => {
       const touch = e.touches[0];
       if (!touch) return;
-      activeTouchX = touch.clientX;
-      activeTouchY = touch.clientY;
-      const now = performance.now();
-      if (now - lastTouchOrbAt < 45) return;
-      lastTouchOrbAt = now;
-      orbs.push(createTrailOrb(touch.clientX, touch.clientY, false));
-      if (orbs.length > 14) orbs = orbs.slice(-14);
+      smooth.targetX = touch.clientX;
+      smooth.targetY = touch.clientY;
+      smooth.targetEnergy = Math.max(smooth.targetEnergy, 0.56);
       ensureLoop();
     };
 
@@ -160,21 +185,17 @@ export function TouchFeedbackFX({ reducedMotion }: TouchFeedbackFXProps) {
       const currentY = window.scrollY;
       const delta = Math.abs(currentY - lastScrollY);
       lastScrollY = currentY;
-      if (delta < 8) return;
+      if (delta < 1) return;
 
-      const now = performance.now();
-      if (now - lastScrollOrbAt < 90) return;
-      lastScrollOrbAt = now;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, currentY / maxScroll));
 
-      // Drift a subtle glowing aura across the mobile viewport during scrolling
-      const driftX = activeTouchX || window.innerWidth * 0.5;
-      const clampedX = Math.max(48, Math.min(window.innerWidth - 48, driftX));
-      const clampedY = Math.max(
-        90,
-        Math.min(window.innerHeight - 90, activeTouchY || window.innerHeight * 0.52)
-      );
-      orbs.push(createTrailOrb(clampedX, clampedY, true));
-      if (orbs.length > 14) orbs = orbs.slice(-14);
+      // Gently sweep the target aura smoothly along a soft wave as the user scrolls
+      if (!isDragging) {
+        smooth.targetX = window.innerWidth * (0.5 + Math.sin(progress * Math.PI * 3.2) * 0.24);
+        smooth.targetY = window.innerHeight * (0.42 + Math.cos(progress * Math.PI * 2.4) * 0.14);
+      }
+      smooth.targetEnergy = Math.min(0.88, Math.max(smooth.targetEnergy, 0.42 + Math.min(delta / 90, 0.4)));
       ensureLoop();
     };
 
@@ -182,6 +203,8 @@ export function TouchFeedbackFX({ reducedMotion }: TouchFeedbackFXProps) {
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
 
@@ -193,6 +216,8 @@ export function TouchFeedbackFX({ reducedMotion }: TouchFeedbackFXProps) {
       window.removeEventListener('resize', resize);
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener('touchcancel', handleTouchEnd);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('scroll', handleScroll);
     };

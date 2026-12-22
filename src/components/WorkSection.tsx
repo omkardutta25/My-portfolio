@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, ChevronDown, X } from 'lucide-react';
 import {
   CAPABILITY_PILLARS,
   COMPANY_CONFIG,
@@ -10,6 +10,214 @@ import {
   STUDIO_DISCIPLINES,
   STUDIO_METRICS,
 } from '../data/portfolioData';
+
+const CAPABILITY_EXPLANATIONS: Record<string, { accent: string; detail: string; note: string }> = {
+  'analytics-reporting': {
+    accent: '#A78BFA',
+    detail:
+      'I pull scattered numbers from spreadsheets, sales logs, and ad dashboards into clean views you can read in minutes. That makes it easier to spot which products earn healthy margins, where money leaks out, and what deserves attention next.',
+    note: 'Built across PGDM Business Analytics coursework and internship reporting work.',
+  },
+  'client-advisory': {
+    accent: '#38BDF8',
+    detail:
+      'Clear communication removes guesswork during onboarding and ongoing decisions. Having handled consultative conversations for financial products, I focus on listening first, answering objections plainly, and keeping expectations realistic.',
+    note: 'Grounded in full-time client advisory work with Kotak Business Loan at Teleperformance.',
+  },
+  'process-agile': {
+    accent: '#C084FC',
+    detail:
+      'Strong plans fall apart when handoffs are unclear. I map workflows into simple diagrams, define who owns each step, and break work into steady weekly sprints so marketing, design, and engineering stay aligned without last-minute delays.',
+    note: 'Supported by Cloud Counselage process mapping, NPTEL PM, and Agile Scrum training.',
+  },
+  'marketing-comm': {
+    accent: '#FB7185',
+    detail:
+      'Good creative works best when it speaks to real customer expectations instead of guesswork. I help shape clear messaging, campaign briefs, and simple decks that connect brand ideas directly to why buyers choose and trust you.',
+    note: 'Applied during the Klay Barista Cafe live marketing strategy project at MSRIM.',
+  },
+  'ai-foundations': {
+    accent: '#FBBF24',
+    detail:
+      'Modern tools save hours when used practically. Combining computer applications fundamentals with hands-on AI and Power BI workflows, I speed up research, document cleanup, and early analysis so the team spends more time on decisions.',
+    note: 'Rooted in BCA Computer Applications and hands-on Power BI & AI workshop training.',
+  },
+};
+
+function CapabilitiesUnifiedBox() {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const isOpen = selectedId !== null;
+  const activePillar = CAPABILITY_PILLARS.find((p) => p.id === selectedId) ?? null;
+  const activeExtra = activePillar ? CAPABILITY_EXPLANATIONS[activePillar.id] : null;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      const box = boxRef.current;
+      if (box && e.target instanceof Node && !box.contains(e.target)) {
+        setSelectedId(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedId(null);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  return (
+    <div
+      ref={boxRef}
+      data-testid="capabilities-unified-box"
+      className="relative mt-8 w-full max-w-[820px] overflow-hidden rounded-2xl border border-white/[0.11] bg-white/[0.025] p-3.5 shadow-[0_22px_64px_rgba(0,0,0,0.38)] backdrop-blur-xl sm:p-5"
+    >
+      {/* Background 5-item grid (stays inside the compact box & softly blurs when an option is clicked) */}
+      <div
+        className={`${
+          isOpen
+            ? 'pointer-events-none absolute inset-3.5 z-0 overflow-hidden sm:inset-5'
+            : 'relative z-10'
+        }`}
+      >
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+          {CAPABILITY_PILLARS.map((pillar, idx) => {
+            const extra = CAPABILITY_EXPLANATIONS[pillar.id];
+            const accent = extra?.accent ?? '#A78BFA';
+            const isLastOdd = idx === CAPABILITY_PILLARS.length - 1 && CAPABILITY_PILLARS.length % 2 === 1;
+            return (
+              <button
+                key={pillar.id}
+                type="button"
+                tabIndex={isOpen ? -1 : 0}
+                aria-hidden={isOpen || undefined}
+                aria-pressed={selectedId === pillar.id}
+                data-no-sheen="true"
+                data-capability-card={pillar.id}
+                data-blurred={isOpen ? 'true' : 'false'}
+                onClick={() => setSelectedId(pillar.id)}
+                className={`group flex flex-col justify-between rounded-xl border p-4 text-left transition-all duration-300 ${
+                  isLastOdd ? 'sm:col-span-2' : ''
+                } ${
+                  isOpen
+                    ? 'pointer-events-none scale-[0.98] border-white/[0.05] bg-white/[0.02] opacity-25 blur-[4px]'
+                    : 'cursor-pointer border-white/[0.08] bg-white/[0.025] hover:border-white/[0.22] hover:bg-white/[0.05] active:scale-[0.99]'
+                }`}
+              >
+                <div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-mono text-[11px] tabular-nums" style={{ color: accent }}>
+                      {pillar.index}
+                    </span>
+                    <span className="truncate font-mono text-[10px] text-[#71717A]">
+                      {pillar.sourceLabel}
+                    </span>
+                  </div>
+                  <h3 className="mt-2 text-[15px] font-bold tracking-[-0.015em] text-white sm:text-base">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-[1.55] text-[#A1A1AA] group-hover:text-[#D4D4D8] transition-colors sm:text-[13px]">
+                    {pillar.clientValue}
+                  </p>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5">
+                  <span className="truncate font-mono text-[10px] text-[#A78BFA]">
+                    {pillar.tools.join(' · ')}
+                  </span>
+                  <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.06em] text-[#71717A] transition-colors group-hover:text-white">
+                    Details
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Compact focused explanation inside the exact same box */}
+      {activePillar && activeExtra && (
+        <div
+          data-testid="capabilities-detail-panel"
+          className="relative z-20 flex flex-col justify-between gap-4 rounded-xl border border-white/[0.14] bg-[#09090B]/74 p-4 text-left shadow-[0_20px_48px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:min-h-[268px] sm:p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.08] pb-3">
+            <div
+              role="tablist"
+              aria-label="Switch core capability"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {CAPABILITY_PILLARS.map((item) => {
+                const active = item.id === activePillar.id;
+                const itemAccent = CAPABILITY_EXPLANATIONS[item.id]?.accent ?? '#A78BFA';
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSelectedId(item.id)}
+                    style={{ borderColor: active ? itemAccent : undefined }}
+                    className={`min-h-[30px] cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] transition-all duration-200 ${
+                      active
+                        ? 'bg-white/[0.14] font-semibold text-white'
+                        : 'border-white/10 bg-white/[0.02] text-[#A1A1AA] opacity-65 hover:text-white hover:opacity-100'
+                    }`}
+                  >
+                    {item.index} · {item.title.split(' ')[0]}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              aria-label="Back to all skills"
+              onClick={() => setSelectedId(null)}
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#D4D4D8] transition-colors hover:border-white/35 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="max-w-[60ch] space-y-2.5">
+            <div>
+              <p
+                className="font-mono text-[10.5px] uppercase tracking-[0.08em]"
+                style={{ color: activeExtra.accent }}
+              >
+                {activePillar.index} · {activePillar.sourceLabel}
+              </p>
+              <h3 className="mt-1 text-xl font-bold tracking-[-0.02em] text-white sm:text-2xl">
+                {activePillar.title}
+              </h3>
+            </div>
+
+            <p className="text-sm leading-[1.68] text-[#E4E4E7]/90">
+              {activeExtra.detail}
+            </p>
+          </div>
+
+          <div className="space-y-2 border-t border-white/[0.08] pt-3">
+            <p className="text-xs leading-[1.55] text-[#D4D4D8]">
+              {activePillar.skills.join(' · ')}
+            </p>
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <p className="font-mono text-[11px] text-[#A78BFA]">
+                Tools: {activePillar.tools.join(' · ')}
+              </p>
+              <p className="font-mono text-[10.5px] text-[#71717A]">{activeExtra.note}</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function ExperienceRow({ entry }: { entry: ExperienceEntry }) {
   const [expanded, setExpanded] = useState(Boolean(entry.isCurrent));
@@ -208,7 +416,7 @@ export function WorkSection() {
           </div>
         </div>
 
-        {/* 3. Expertise & Capabilities Matrix */}
+        {/* 3. Expertise & Capabilities — Compact unified frosted box */}
         <div aria-labelledby="capabilities-heading">
           <div className="max-w-[62ch]">
             <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#A1A1AA]">
@@ -218,44 +426,11 @@ export function WorkSection() {
               What I bring to the table
             </h2>
             <p className="mt-3 text-base leading-[1.65] text-[#A1A1AA]">
-              Key skills built across my studies, internship, live project, and client-facing roles.
+              Select any capability inside the box to read how it helps teams — click outside to return.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-2">
-            {CAPABILITY_PILLARS.map((pillar) => (
-              <div
-                key={pillar.id}
-                className="border-t border-white/[0.1] pt-6 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-mono text-xs tabular-nums text-[#71717A]">
-                      {pillar.index}
-                    </span>
-                    <span className="font-mono text-[10px] text-[#71717A] text-right">
-                      {pillar.sourceLabel}
-                    </span>
-                  </div>
-                  <h3 className="mt-2.5 text-lg font-bold tracking-[-0.02em] text-white">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-[1.6] text-[#D4D4D8]">
-                    {pillar.clientValue}
-                  </p>
-                </div>
-
-                <div className="mt-4 space-y-1.5 pt-3 border-t border-white/[0.06]">
-                  <p className="text-xs leading-[1.6] text-[#A1A1AA]">
-                    {pillar.skills.join(' · ')}
-                  </p>
-                  <p className="font-mono text-[11px] text-[#38BDF8]">
-                    Tools: {pillar.tools.join(' · ')}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <CapabilitiesUnifiedBox />
         </div>
 
         {/* 4. Consolidated Experience Timeline */}

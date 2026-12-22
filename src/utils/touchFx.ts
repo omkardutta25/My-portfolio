@@ -10,102 +10,106 @@ export interface TapRipple {
   duration: number;
 }
 
-export interface TapParticle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  size: number;
-  alpha: number;
-  color: string;
-  age: number;
-  duration: number;
-}
-
-export interface TrailOrb {
+export interface TapGlow {
   x: number;
   y: number;
   radius: number;
+  maxRadius: number;
   alpha: number;
-  color: string;
   age: number;
   duration: number;
 }
 
-export const TOUCH_FX_PALETTE = ['#A78BFA', '#38BDF8', '#C084FC', '#FFFFFF'] as const;
+/**
+ * Continuous, frame-rate-independent smooth glow state for mobile scroll & touch drag.
+ * Eliminates discrete "dot dot dot" stamping by smoothly easing one luminous aura.
+ */
+export interface SmoothGlowState {
+  x: number;
+  y: number;
+  targetX: number;
+  targetY: number;
+  energy: number;
+  targetEnergy: number;
+  phase: number;
+}
 
-export function createTapBurst(
+export function createSmoothGlowState(x: number, y: number): SmoothGlowState {
+  return {
+    x,
+    y,
+    targetX: x,
+    targetY: y,
+    energy: 0,
+    targetEnergy: 0,
+    phase: 0,
+  };
+}
+
+export function stepSmoothGlow(state: SmoothGlowState, dt: number): SmoothGlowState {
+  const safeDt = Math.min(Math.max(dt, 0), 0.1);
+  // Smooth exponential easing — buttery across 60Hz, 90Hz, and 120Hz screens
+  const posLerp = 1 - Math.exp(-8.5 * safeDt);
+  const energyLerp = 1 - Math.exp(-(state.targetEnergy > state.energy ? 10 : 3.2) * safeDt);
+  const decay = Math.exp(-2.1 * safeDt);
+
+  const nextTargetEnergy = state.targetEnergy * decay;
+  const nextEnergy = state.energy + (state.targetEnergy - state.energy) * energyLerp;
+
+  return {
+    x: state.x + (state.targetX - state.x) * posLerp,
+    y: state.y + (state.targetY - state.y) * posLerp,
+    targetX: state.targetX,
+    targetY: state.targetY,
+    energy: nextEnergy < 0.002 && nextTargetEnergy < 0.002 ? 0 : nextEnergy,
+    targetEnergy: nextTargetEnergy < 0.002 ? 0 : nextTargetEnergy,
+    phase: state.phase + safeDt * 1.4,
+  };
+}
+
+/**
+ * Soft tap feedback: calm concentric ripples + soft hover-like pastel glow (no spark/firecracker dots).
+ */
+export function createTapRipple(
   x: number,
-  y: number,
-  particleCount = 12
-): { ripples: TapRipple[]; particles: TapParticle[]; orb: TrailOrb } {
+  y: number
+): { ripples: TapRipple[]; glow: TapGlow } {
   const ripples: TapRipple[] = [
     {
       x,
       y,
-      radius: 6,
-      maxRadius: 68,
-      alpha: 0.9,
+      radius: 8,
+      maxRadius: 64,
+      alpha: 0.46,
       color: '#A78BFA',
-      lineWidth: 2.2,
+      lineWidth: 1.6,
       age: 0,
-      duration: 0.62,
+      duration: 0.68,
     },
     {
       x,
       y,
-      radius: 2,
-      maxRadius: 108,
-      alpha: 0.65,
+      radius: 4,
+      maxRadius: 98,
+      alpha: 0.3,
       color: '#38BDF8',
-      lineWidth: 1.4,
+      lineWidth: 1.1,
       age: 0,
-      duration: 0.85,
+      duration: 0.92,
     },
   ];
 
-  const particles: TapParticle[] = [];
-  for (let i = 0; i < particleCount; i++) {
-    const baseAngle = (Math.PI * 2 * i) / particleCount;
-    const jitter = (i % 2 === 0 ? 1 : -1) * 0.12;
-    const angle = baseAngle + jitter;
-    const speed = 78 + (i % 3) * 44;
-    particles.push({
-      x,
-      y,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      size: i % 4 === 0 ? 3.2 : 2.1,
-      alpha: 0.95,
-      color: TOUCH_FX_PALETTE[i % TOUCH_FX_PALETTE.length],
-      age: 0,
-      duration: 0.56 + (i % 3) * 0.11,
-    });
-  }
-
-  const orb: TrailOrb = {
+  const glow: TapGlow = {
     x,
     y,
-    radius: 56,
-    alpha: 0.42,
-    color: '#A78BFA',
+    radius: 38,
+    maxRadius: 112,
+    alpha: 0.28,
     age: 0,
-    duration: 0.46,
+    duration: 0.72,
   };
 
-  return { ripples, particles, orb };
-}
-
-export function createTrailOrb(x: number, y: number, isScroll = false): TrailOrb {
-  return {
-    x,
-    y,
-    radius: isScroll ? 115 : 88,
-    alpha: isScroll ? 0.18 : 0.28,
-    color: isScroll ? '#A78BFA' : '#38BDF8',
-    age: 0,
-    duration: isScroll ? 0.65 : 0.5,
-  };
+  return { ripples, glow };
 }
 
 export function stepRipples(ripples: TapRipple[], dt: number): TapRipple[] {
@@ -114,49 +118,31 @@ export function stepRipples(ripples: TapRipple[], dt: number): TapRipple[] {
     const age = r.age + dt;
     if (age >= r.duration) continue;
     const p = age / r.duration;
-    // Cubic ease-out expansion
+    // Cubic ease-out expansion with calm fade
     const eased = 1 - Math.pow(1 - p, 3);
+    const fade = (1 - p) * (1 - p);
     next.push({
       ...r,
       age,
-      radius: 4 + (r.maxRadius - 4) * eased,
-      alpha: (1 - p) * (1 - p) * 0.9,
+      radius: 6 + (r.maxRadius - 6) * eased,
+      alpha: fade * (r.color === '#A78BFA' ? 0.46 : 0.3),
     });
   }
   return next;
 }
 
-export function stepParticles(particles: TapParticle[], dt: number): TapParticle[] {
-  const next: TapParticle[] = [];
-  const drag = Math.pow(0.08, dt);
-  for (const pt of particles) {
-    const age = pt.age + dt;
-    if (age >= pt.duration) continue;
-    const p = age / pt.duration;
+export function stepTapGlows(glows: TapGlow[], dt: number): TapGlow[] {
+  const next: TapGlow[] = [];
+  for (const g of glows) {
+    const age = g.age + dt;
+    if (age >= g.duration) continue;
+    const p = age / g.duration;
+    const eased = 1 - Math.pow(1 - p, 2.4);
     next.push({
-      ...pt,
+      ...g,
       age,
-      x: pt.x + pt.vx * dt,
-      y: pt.y + pt.vy * dt,
-      vx: pt.vx * drag,
-      vy: pt.vy * drag,
-      alpha: 1 - p * p,
-    });
-  }
-  return next;
-}
-
-export function stepTrailOrbs(orbs: TrailOrb[], dt: number): TrailOrb[] {
-  const next: TrailOrb[] = [];
-  for (const orb of orbs) {
-    const age = orb.age + dt;
-    if (age >= orb.duration) continue;
-    const p = age / orb.duration;
-    next.push({
-      ...orb,
-      age,
-      alpha: (1 - p) * 0.32,
-      radius: orb.radius * (1 + dt * 0.35),
+      radius: 34 + (g.maxRadius - 34) * eased,
+      alpha: Math.sin(Math.min(1, p * 4) * Math.PI * 0.5) * (1 - p) * 0.26,
     });
   }
   return next;

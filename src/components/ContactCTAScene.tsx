@@ -207,7 +207,7 @@ export function ContactCTAScene({ reducedMotion, onOpenContact }: ContactCTAScen
                   ? 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease'
                   : 'transform 0.1s ease-out, box-shadow 0.25s ease',
             }}
-            className="group inline-flex min-h-[50px] items-center gap-2.5 rounded-full bg-white px-7 py-3 text-sm sm:text-base font-semibold text-[#09090B] shadow-[0_12px_40px_rgba(167,139,250,0.22)] transition-[transform,box-shadow] duration-250 active:scale-[0.98] whitespace-nowrap cursor-pointer will-change-transform"
+            className="group inline-flex min-h-[50px] items-center gap-2.5 rounded-full bg-white px-7 py-3 text-sm sm:text-base font-semibold text-[#09090B] shadow-[0_12px_40px_rgba(167,139,250,0.22)] transition-[transform,box-shadow] duration-250 hover:-translate-y-0.5 active:-translate-y-0.5 whitespace-nowrap cursor-pointer will-change-transform"
           >
             <span>Book a Strategy / Margin Audit</span>
             <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />

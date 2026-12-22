@@ -103,7 +103,7 @@ export function HeroScene({ reducedMotion }: HeroSceneProps) {
             href={COMPANY_CONFIG.links.contact}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#09090B] transition-all duration-200 hover:bg-[#E4E4E7] active:scale-[0.98]"
+            className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#09090B] transition-all duration-200 hover:bg-[#E4E4E7] hover:-translate-y-0.5 active:-translate-y-0.5"
           >
             <span>Book a Strategy / Margin Audit</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -112,7 +112,7 @@ export function HeroScene({ reducedMotion }: HeroSceneProps) {
             href={COMPANY_CONFIG.links.mainSite}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-3 text-sm font-medium text-white transition-all duration-200 hover:border-white/40 hover:bg-white/[0.06] active:scale-[0.98]"
+            className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-3 text-sm font-medium text-white transition-all duration-200 hover:border-white/40 hover:bg-white/[0.06] hover:-translate-y-0.5 active:-translate-y-0.5"
           >
             <span>Explore {COMPANY_CONFIG.shortName}</span>
             <ArrowUpRight className="h-4 w-4 text-[#A1A1AA]" aria-hidden="true" />

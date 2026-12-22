@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, PauseCircle, Sparkles } from 'lucide-react';
 import { COMPANY_CONFIG, EXECUTIVE_PROFILE, SOCIAL_LINKS } from '../data/portfolioData';
 
 export type ActiveView = 'home' | 'resume';
@@ -7,6 +7,8 @@ export type ActiveView = 'home' | 'resume';
 interface HeaderProps {
   activeView: ActiveView;
   isLightSurface: boolean;
+  reducedMotion: boolean;
+  onToggleReducedMotion: () => void;
   onNavigateHome: () => void;
   onNavigateWork: () => void;
   onNavigateResume: () => void;
@@ -16,6 +18,8 @@ interface HeaderProps {
 export function Header({
   activeView,
   isLightSurface,
+  reducedMotion,
+  onToggleReducedMotion,
   onNavigateHome,
   onNavigateWork,
   onNavigateResume,
@@ -24,6 +28,8 @@ export function Header({
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const progressPlaneRef = useRef<HTMLDivElement>(null);
+  const progressTrackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -47,25 +53,69 @@ export function Header({
   }, [menuOpen]);
 
   useEffect(() => {
-    const updateProgress = () => {
-      const bar = progressBarRef.current;
-      if (!bar) return;
+    let targetRatio = 0;
+    let currentRatio = 0;
+    let rafId: number | null = null;
+
+    const getScrollRatio = () => {
       const maxScroll = Math.max(
         1,
         document.documentElement.scrollHeight - window.innerHeight
       );
-      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      return Math.min(1, Math.max(0, window.scrollY / maxScroll));
     };
 
-    updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', updateProgress);
-      window.removeEventListener('resize', updateProgress);
+    const paint = (ratio: number) => {
+      const bar = progressBarRef.current;
+      const plane = progressPlaneRef.current;
+      const track = progressTrackRef.current;
+      if (bar) {
+        bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+      if (plane && track) {
+        const trackWidth = Math.max(20, track.clientWidth - 20);
+        const x = ratio * trackWidth;
+        plane.style.transform = `translate3d(${x.toFixed(2)}px, -50%, 0)`;
+      }
     };
-  }, [activeView]);
+
+    const step = () => {
+      const diff = targetRatio - currentRatio;
+      if (reducedMotion || Math.abs(diff) < 0.0006) {
+        currentRatio = targetRatio;
+        paint(currentRatio);
+        rafId = null;
+        return;
+      }
+      currentRatio += diff * 0.16;
+      paint(currentRatio);
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    const scheduleUpdate = () => {
+      targetRatio = getScrollRatio();
+      if (reducedMotion) {
+        currentRatio = targetRatio;
+        paint(currentRatio);
+        return;
+      }
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    };
+
+    targetRatio = getScrollRatio();
+    currentRatio = targetRatio;
+    paint(currentRatio);
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+    };
+  }, [activeView, reducedMotion]);
 
   const useLight = isLightSurface && activeView === 'home' && !menuOpen;
 
@@ -163,73 +213,132 @@ export function Header({
           </div>
 
           {/* Desktop Navigation */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-8"
-            onMouseLeave={() => setHoveredNav(null)}
-          >
-            {navItems.map((item) => {
-              const isDimmed = hoveredNav !== null && hoveredNav !== item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onMouseEnter={() => setHoveredNav(item.id)}
-                  onFocus={() => setHoveredNav(item.id)}
-                  onBlur={() => setHoveredNav(null)}
-                  onClick={item.onClick}
-                  aria-current={item.active ? 'page' : undefined}
-                  className={`link-underline min-h-[44px] whitespace-nowrap shrink-0 py-1 text-sm font-medium transition-opacity duration-200 cursor-pointer ${
-                    isDimmed ? 'opacity-50' : 'opacity-100'
-                  } ${item.active ? 'underline underline-offset-4' : ''}`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
+          <div className="flex items-center gap-3 md:gap-7">
+            <nav
+              aria-label="Primary navigation"
+              className="hidden md:flex items-center gap-8"
+              onMouseLeave={() => setHoveredNav(null)}
+            >
+              {navItems.map((item) => {
+                const isDimmed = hoveredNav !== null && hoveredNav !== item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onMouseEnter={() => setHoveredNav(item.id)}
+                    onFocus={() => setHoveredNav(item.id)}
+                    onBlur={() => setHoveredNav(null)}
+                    onClick={item.onClick}
+                    aria-current={item.active ? 'page' : undefined}
+                    className={`link-underline min-h-[44px] whitespace-nowrap shrink-0 py-1 text-sm font-medium transition-opacity duration-200 cursor-pointer ${
+                      isDimmed ? 'opacity-50' : 'opacity-100'
+                    } ${item.active ? 'underline underline-offset-4' : ''}`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
 
-          {/* Mobile Menu Trigger */}
-          <button
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label={menuOpen ? 'Close Global Menu' : 'Open Global Menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-global-menu"
-            className="md:hidden relative flex h-11 w-11 items-center justify-center rounded-lg active:scale-95 transition-transform cursor-pointer shrink-0"
-          >
-            <span className="sr-only">
-              {menuOpen ? 'Close Global Menu' : 'Open Global Menu'}
-            </span>
-            <span
-              aria-hidden="true"
-              className={`absolute h-[1.5px] w-5 bg-current transition-transform duration-300 ease-out ${
-                menuOpen ? 'translate-y-0 rotate-45' : '-translate-y-[4px] rotate-0'
+            {/* Reduced Motion Mode toggle moved to top bar with clear icon */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={reducedMotion}
+              aria-label={reducedMotion ? 'Turn motion effects on' : 'Turn reduced motion mode on'}
+              title={reducedMotion ? 'Reduced Motion: On (click for full motion)' : 'Motion: On (click to reduce motion)'}
+              data-testid="header-reduced-motion-toggle"
+              data-no-sheen="true"
+              onClick={onToggleReducedMotion}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors duration-200 cursor-pointer shrink-0 ${
+                reducedMotion
+                  ? 'border-[#A78BFA]/70 bg-[#A78BFA]/18 text-[#DDD6FE]'
+                  : useLight
+                    ? 'border-black/15 bg-black/[0.04] text-[#27272A] hover:border-black/30'
+                    : 'border-white/15 bg-white/[0.05] text-[#E4E4E7] hover:border-white/35 hover:text-white'
               }`}
-            />
-            <span
-              aria-hidden="true"
-              className={`absolute h-[1.5px] w-5 bg-current transition-transform duration-300 ease-out ${
-                menuOpen ? 'translate-y-0 -rotate-45' : 'translate-y-[4px] rotate-0'
-              }`}
-            />
-          </button>
+            >
+              {reducedMotion ? (
+                <PauseCircle className="h-4 w-4 text-[#C4B5FD]" aria-hidden="true" />
+              ) : (
+                <Sparkles className="h-4 w-4 text-[#A78BFA]" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline whitespace-nowrap">
+                {reducedMotion ? 'Still' : 'Motion'}
+              </span>
+            </button>
+
+            {/* Mobile Menu Trigger */}
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={menuOpen ? 'Close Global Menu' : 'Open Global Menu'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-global-menu"
+              className="md:hidden relative flex h-11 w-11 items-center justify-center rounded-lg transition-colors hover:bg-white/[0.06] cursor-pointer shrink-0"
+            >
+              <span className="sr-only">
+                {menuOpen ? 'Close Global Menu' : 'Open Global Menu'}
+              </span>
+              <span
+                aria-hidden="true"
+                className={`absolute h-[1.5px] w-5 bg-current transition-transform duration-300 ease-out ${
+                  menuOpen ? 'translate-y-0 rotate-45' : '-translate-y-[4px] rotate-0'
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`absolute h-[1.5px] w-5 bg-current transition-transform duration-300 ease-out ${
+                  menuOpen ? 'translate-y-0 -rotate-45' : 'translate-y-[4px] rotate-0'
+                }`}
+              />
+            </button>
+          </div>
         </div>
 
-        {/* Hairline Scroll-Progress Timeline Bar */}
+        {/* Hairline Scroll-Progress Track with Smooth Gliding Airplane */}
         <div
+          ref={progressTrackRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] overflow-hidden"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-visible"
         >
+          <div className="h-full w-full overflow-hidden">
+            <div
+              ref={progressBarRef}
+              style={{ transform: 'scaleX(0)' }}
+              className={`h-full w-full origin-left will-change-transform ${
+                useLight
+                  ? 'bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#0284C7]'
+                  : 'bg-gradient-to-r from-[#38BDF8] via-[#A78BFA] to-[#C084FC]'
+              }`}
+            />
+          </div>
+
           <div
-            ref={progressBarRef}
-            style={{ transform: 'scaleX(0)' }}
-            className={`h-full w-full origin-left will-change-transform ${
-              useLight
-                ? 'bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#0284C7]'
-                : 'bg-gradient-to-r from-[#38BDF8] via-[#A78BFA] to-[#C084FC]'
-            }`}
-          />
+            ref={progressPlaneRef}
+            data-testid="scroll-progress-airplane"
+            style={{ transform: 'translate3d(0px, -50%, 0)' }}
+            className="absolute left-0 top-1/2 flex h-5 w-5 items-center justify-center will-change-transform drop-shadow-[0_0_8px_rgba(167,139,250,0.75)]"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className={`h-4 w-4 ${useLight ? 'text-[#4F46E5]' : 'text-[#E9D5FF]'}`}
+            >
+              <path
+                d="M21 12L4 4.5l3.2 7.5L4 19.5 21 12Z"
+                fill="currentColor"
+                fillOpacity="0.92"
+              />
+              <path
+                d="M7.2 12H15"
+                stroke="#09090B"
+                strokeOpacity="0.45"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
         </div>
       </header>
 
@@ -267,7 +376,7 @@ export function Header({
                 style={{
                   transitionDelay: menuOpen ? `${idx * 50 + 40}ms` : '0ms',
                 }}
-                className={`min-h-[52px] text-left text-4xl font-bold tracking-[-0.03em] text-white transition-all duration-300 hover:text-[#38BDF8] active:scale-[0.98] cursor-pointer ${
+                className={`min-h-[52px] text-left text-4xl font-bold tracking-[-0.03em] text-white transition-all duration-300 hover:text-[#38BDF8] cursor-pointer ${
                   menuOpen
                     ? 'translate-y-0 opacity-100'
                     : 'translate-y-6 opacity-0'

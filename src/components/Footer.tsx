@@ -96,7 +96,7 @@ function InteractiveSocialHandle({ profile }: { profile: SocialCardConfig }) {
         borderColor: hover.active ? profile.hoverBorder : 'rgba(255, 255, 255, 0.09)',
         backgroundColor: hover.active ? profile.hoverBg : 'rgba(255, 255, 255, 0.02)',
       }}
-      className="group relative flex min-h-[54px] items-center justify-between gap-3 overflow-hidden rounded-xl border px-4 py-3 text-white transition-all duration-250 ease-out hover:-translate-y-0.5 active:scale-[0.98]"
+      className="group relative flex min-h-[54px] items-center justify-between gap-3 overflow-hidden rounded-xl border px-4 py-3 text-white transition-all duration-250 ease-out hover:-translate-y-0.5 active:-translate-y-0.5"
     >
       <span
         aria-hidden="true"

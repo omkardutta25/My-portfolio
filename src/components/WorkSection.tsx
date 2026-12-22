@@ -44,6 +44,226 @@ const CAPABILITY_EXPLANATIONS: Record<string, { accent: string; detail: string; 
   },
 };
 
+const DISCIPLINE_DETAILS: Record<string, { accent: string; explanation: string; cfoLens: string }> = {
+  'unit-economics': {
+    accent: '#A78BFA',
+    explanation:
+      'We audit every cost layer — product cost, packaging, delivery, discounts, and ad spend — so scaling starts with healthy unit margins and predictable cash flow.',
+    cfoLens: 'Directly led by Omkar Dutta as Co-founder & CFO.',
+  },
+  'paid-ads': {
+    accent: '#38BDF8',
+    explanation:
+      'Meta Ads and Google Search campaigns structured around real purchases and payback targets, paired with disciplined creative testing instead of vanity clicks.',
+    cfoLens: 'Budgets are paced against real contribution margin, not raw reach.',
+  },
+  'social-media': {
+    accent: '#C084FC',
+    explanation:
+      'Consistent storytelling, content planning, and community presence that build long-term brand trust and warm up buyers before they click an ad.',
+    cfoLens: 'Balanced cadence that lowers reliance on expensive one-off ad pushes.',
+  },
+  'web-erp-seo': {
+    accent: '#38BDF8',
+    explanation:
+      'Fast, mobile-first Next.js/React storefronts, technical SEO hygiene, and custom internal ERP tools that remove slow manual spreadsheet bottlenecks.',
+    cfoLens: 'Faster pages and cleaner systems turn existing traffic into higher net revenue.',
+  },
+  branding: {
+    accent: '#FB7185',
+    explanation:
+      'Cohesive visual identity systems, typography, and design language that help young brands feel memorable and trustworthy from the very first glance.',
+    cfoLens: 'Clear positioning supports stronger pricing power and healthier margins.',
+  },
+  'ecommerce-cro': {
+    accent: '#A78BFA',
+    explanation:
+      'Focused Shopify improvements across product pages, cart flow, and checkout so more visitors complete their order smoothly on mobile and desktop.',
+    cfoLens: 'Small conversion lifts multiply the return on every rupee already spent on ads.',
+  },
+  'quick-commerce': {
+    accent: '#FBBF24',
+    explanation:
+      'Catalog positioning, stock planning, and visibility campaigns across Blinkit, Zepto, and Instamart built to match rapid local demand.',
+    cfoLens: 'Evaluated closely with platform commissions and fulfillment fees in mind.',
+  },
+  packaging: {
+    accent: '#C4B5FD',
+    explanation:
+      'Print-ready packaging and label production designed to stand out on retail shelves and feel rewarding during unboxing without inflating per-unit costs.',
+    cfoLens: 'Materials and print runs are aligned directly with target product margins.',
+  },
+};
+
+function DisciplinesUnifiedBox() {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const isOpen = selectedId !== null;
+  const activeDiscipline = STUDIO_DISCIPLINES.find((d) => d.id === selectedId) ?? null;
+  const activeDetail = activeDiscipline ? DISCIPLINE_DETAILS[activeDiscipline.id] : null;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      const box = boxRef.current;
+      if (box && e.target instanceof Node && !box.contains(e.target)) {
+        setSelectedId(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedId(null);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  return (
+    <div
+      ref={boxRef}
+      data-testid="disciplines-unified-box"
+      className="relative mt-9 w-full overflow-hidden rounded-3xl border border-white/[0.12] bg-white/[0.03] p-4 shadow-[0_28px_80px_rgba(0,0,0,0.42)] backdrop-blur-xl sm:p-6"
+    >
+      <div
+        className={`${
+          isOpen
+            ? 'pointer-events-none absolute inset-4 z-0 overflow-hidden sm:inset-6'
+            : 'relative z-10'
+        }`}
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-3.5">
+          {STUDIO_DISCIPLINES.map((discipline) => {
+            const detail = DISCIPLINE_DETAILS[discipline.id];
+            const accent = detail?.accent ?? '#A78BFA';
+            return (
+              <button
+                key={discipline.id}
+                type="button"
+                tabIndex={isOpen ? -1 : 0}
+                aria-hidden={isOpen || undefined}
+                aria-pressed={selectedId === discipline.id}
+                data-no-sheen="true"
+                data-discipline-card={discipline.id}
+                data-blurred={isOpen ? 'true' : 'false'}
+                onClick={() => setSelectedId(discipline.id)}
+                className={`group flex min-h-[144px] flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-300 ${
+                  isOpen
+                    ? 'pointer-events-none scale-[0.98] border-white/[0.06] bg-white/[0.02] opacity-25 blur-[4px]'
+                    : 'cursor-pointer border-white/[0.09] bg-white/[0.025] hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.05] hover:shadow-[0_14px_30px_rgba(0,0,0,0.28)] active:-translate-y-1'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] tabular-nums" style={{ color: accent }}>
+                      {discipline.index}
+                    </span>
+                    {discipline.ledByOmkar ? (
+                      <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#C4B5FD]">
+                        CFO Led
+                      </span>
+                    ) : (
+                      <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#71717A] group-hover:text-white transition-colors">
+                        Explore
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-2.5 text-[14.5px] font-bold leading-snug tracking-[-0.015em] text-white">
+                    {discipline.title}
+                  </h3>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-[1.55] text-[#A1A1AA] group-hover:text-[#D4D4D8] transition-colors">
+                    {discipline.subtitle}
+                  </p>
+                </div>
+
+                <span className="mt-3 font-mono text-[10px] uppercase tracking-[0.06em] text-[#71717A] group-hover:text-[#C4B5FD] transition-colors">
+                  View details
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {activeDiscipline && activeDetail && (
+        <div
+          data-testid="disciplines-detail-panel"
+          className="relative z-20 flex flex-col justify-between gap-5 rounded-2xl border border-white/[0.14] bg-[#09090B]/74 p-5 text-left shadow-[0_24px_64px_rgba(0,0,0,0.48)] backdrop-blur-xl sm:min-h-[300px] sm:p-7"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+            <div role="tablist" aria-label="Switch studio discipline" className="flex flex-wrap items-center gap-1.5">
+              {STUDIO_DISCIPLINES.map((item) => {
+                const active = item.id === activeDiscipline.id;
+                const itemAccent = DISCIPLINE_DETAILS[item.id]?.accent ?? '#A78BFA';
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSelectedId(item.id)}
+                    style={{ borderColor: active ? itemAccent : undefined }}
+                    className={`min-h-[30px] cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] transition-all duration-200 ${
+                      active
+                        ? 'bg-white/[0.14] font-semibold text-white'
+                        : 'border-white/10 bg-white/[0.02] text-[#A1A1AA] opacity-65 hover:text-white hover:opacity-100'
+                    }`}
+                  >
+                    {item.index} · {item.title.split(' ')[0]}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              aria-label="Back to all studio disciplines"
+              onClick={() => setSelectedId(null)}
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#D4D4D8] transition-colors hover:border-white/35 hover:text-white"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="max-w-[66ch] space-y-3">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.08em]" style={{ color: activeDetail.accent }}>
+                {activeDiscipline.index} · {COMPANY_CONFIG.shortName}{activeDiscipline.ledByOmkar ? ' · Directly led by Omkar' : ''}
+              </p>
+              <h3 className="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-white sm:text-3xl">
+                {activeDiscipline.title}
+              </h3>
+            </div>
+            <p className="text-sm leading-[1.72] text-[#E4E4E7]/90 sm:text-[15px]">
+              {activeDetail.explanation}
+            </p>
+            <p className="text-xs font-medium text-[#C4B5FD] sm:text-sm">
+              CFO Lens: {activeDetail.cfoLens}
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 border-t border-white/[0.08] pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-xs text-[#A1A1AA]">
+              Click outside this box anytime to return to all eight disciplines.
+            </span>
+            <a
+              href={activeDiscipline.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.08] px-5 py-2 text-xs font-medium text-white transition-colors hover:border-white/45 hover:bg-white/[0.14] whitespace-nowrap"
+            >
+              <span>Visit service page</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function CapabilitiesUnifiedBox() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -105,7 +325,7 @@ function CapabilitiesUnifiedBox() {
                 } ${
                   isOpen
                     ? 'pointer-events-none scale-[0.98] border-white/[0.05] bg-white/[0.02] opacity-25 blur-[4px]'
-                    : 'cursor-pointer border-white/[0.08] bg-white/[0.025] hover:border-white/[0.22] hover:bg-white/[0.05] active:scale-[0.99]'
+                    : 'cursor-pointer border-white/[0.08] bg-white/[0.025] hover:-translate-y-1 hover:border-white/[0.22] hover:bg-white/[0.05] hover:shadow-[0_12px_28px_rgba(0,0,0,0.28)] active:-translate-y-1 active:shadow-[0_12px_28px_rgba(0,0,0,0.28)]'
                 }`}
               >
                 <div>
@@ -347,43 +567,7 @@ export function WorkSection() {
             </p>
           </div>
 
-          <div className="mt-10 border-t border-white/[0.08]">
-            {STUDIO_DISCIPLINES.map((discipline) => (
-              <a
-                key={discipline.id}
-                href={discipline.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col justify-between gap-2 border-b border-white/[0.08] py-4 sm:flex-row sm:items-center sm:py-5 transition-colors hover:bg-white/[0.02] px-1"
-              >
-                <div className="flex items-baseline gap-4 min-w-0">
-                  <span className="font-mono text-xs tabular-nums text-[#71717A] shrink-0">
-                    {discipline.index}
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="text-[15px] font-semibold text-white group-hover:text-[#38BDF8] transition-colors sm:text-base">
-                      {discipline.title}
-                      {discipline.ledByOmkar && (
-                        <>
-                          {' '}
-                          <span className="ml-1 font-mono text-[11px] font-normal text-[#A78BFA]">
-                            · Directly led
-                          </span>
-                        </>
-                      )}
-                    </h3>
-                    <p className="mt-0.5 text-sm text-[#A1A1AA]">
-                      {discipline.subtitle}
-                    </p>
-                  </div>
-                </div>
-                <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-[#71717A] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white hidden sm:block"
-                  aria-hidden="true"
-                />
-              </a>
-            ))}
-          </div>
+          <DisciplinesUnifiedBox />
 
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
             <a

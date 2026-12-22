@@ -14,7 +14,7 @@ import { ActiveView, Header } from './components/Header';
 import { HeroScene } from './components/HeroScene';
 import { PixelScene } from './components/PixelScene';
 import { ResumeView } from './components/ResumeView';
-import { TouchFeedbackFX } from './components/TouchFeedbackFX';
+import { FestivalExperience } from './components/FestivalExperience';
 import { WorkSection } from './components/WorkSection';
 
 export default function App() {
@@ -22,7 +22,7 @@ export default function App() {
   const [contactOpen, setContactOpen] = useState(false);
   const [isLightSurface, setIsLightSurface] = useState(false);
 
-  // Respect system prefers-reduced-motion initially and allow live toggling in Scene 5
+  // Respect system prefers-reduced-motion initially and allow live toggling in the top Header
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -92,9 +92,6 @@ export default function App() {
       {/* Front-page cursor-following hover sheen across white headings, white text, and buttons */}
       <GlobalHoverSheen reducedMotion={reducedMotion} />
 
-      {/* Mobile touch tap burst & scroll ambient glow trail */}
-      <TouchFeedbackFX reducedMotion={reducedMotion} />
-
       <div className="relative z-10">
         <a
           href="#main-content"
@@ -106,6 +103,8 @@ export default function App() {
         <Header
           activeView={activeView}
           isLightSurface={isLightSurface}
+          reducedMotion={reducedMotion}
+          onToggleReducedMotion={handleToggleReducedMotion}
           onNavigateHome={handleNavigateHome}
           onNavigateWork={handleNavigateWork}
           onNavigateResume={handleNavigateResume}
@@ -124,7 +123,6 @@ export default function App() {
             <BalloonPlaygroundScene reducedMotion={reducedMotion} />
             <AccessibilityScene
               reducedMotion={reducedMotion}
-              onToggleReducedMotion={handleToggleReducedMotion}
               onLightSurfaceChange={setIsLightSurface}
             />
             <Dimension4DScene reducedMotion={reducedMotion} />
@@ -134,6 +132,8 @@ export default function App() {
               onOpenContact={() => setContactOpen(true)}
             />
             <WorkSection />
+            {/* Dedicated non-overlapping festival section between Education/Leadership and social footer */}
+            <FestivalExperience reducedMotion={reducedMotion} />
           </main>
         )}
 

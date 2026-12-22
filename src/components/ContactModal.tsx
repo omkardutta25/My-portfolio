@@ -348,7 +348,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
               </a>
               <button
                 type="submit"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#09090B] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#09090B] transition-transform duration-200 hover:-translate-y-0.5 active:-translate-y-0.5 whitespace-nowrap cursor-pointer"
               >
                 <span>Send Note</span>
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />

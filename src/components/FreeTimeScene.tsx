@@ -359,7 +359,7 @@ function TiltCraftCard({
           : 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, opacity 0.3s ease, filter 0.3s ease',
         borderColor,
       }}
-      className={`group relative z-10 aspect-[16/10] w-full overflow-hidden rounded-xl border bg-[#111114]/80 text-left shadow-lg active:scale-[0.98] sm:aspect-[16/11] sm:rounded-2xl will-change-transform ${
+      className={`group relative z-10 aspect-[16/10] w-full overflow-hidden rounded-xl border bg-[#111114]/80 text-left shadow-lg transition-transform duration-200 hover:-translate-y-1 active:-translate-y-1 sm:aspect-[16/11] sm:rounded-2xl will-change-transform ${
         blurredMenu
           ? 'pointer-events-none border-white/[0.06] opacity-30 blur-[4px]'
           : dimmed

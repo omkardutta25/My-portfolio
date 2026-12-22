@@ -57,7 +57,7 @@ export function ResumeView({ onBackHome }: ResumeViewProps) {
               type="button"
               onClick={handleDownloadPdf}
               data-testid="download-resume-pdf"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-semibold text-[#09090B] shadow-[0_8px_28px_rgba(167,139,250,0.2)] transition-[transform,box-shadow] duration-200 active:scale-[0.98] whitespace-nowrap cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-semibold text-[#09090B] shadow-[0_8px_28px_rgba(167,139,250,0.2)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 active:-translate-y-0.5 whitespace-nowrap cursor-pointer"
             >
               {downloaded ? (
                 <>

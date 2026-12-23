@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  ChevronLeft,
   Copy,
   Download,
   FileCode2,
@@ -107,10 +108,12 @@ export function FinanceReportSheetView({
           type="button"
           data-no-sheen="true"
           onClick={onBack}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#E4E4E7] transition-colors hover:border-white/35 hover:text-white"
+          className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#38BDF8] transition-colors hover:border-white/35 hover:text-white sm:text-[#E4E4E7]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Back to Inputs</span>
+          <ChevronLeft className="h-4 w-4 sm:hidden" aria-hidden="true" />
+          <ArrowLeft className="hidden h-3.5 w-3.5 sm:block" aria-hidden="true" />
+          <span className="sm:hidden">Back</span>
+          <span className="hidden sm:inline">Back to Inputs</span>
         </button>
 
         <div className="flex flex-wrap items-center gap-1.5">

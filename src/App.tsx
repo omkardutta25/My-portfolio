@@ -139,6 +139,8 @@ export default function App() {
             <HeroScene
               reducedMotion={reducedMotion}
               onNavigateFinance={handleNavigateFinance}
+              onNavigateResume={handleNavigateResume}
+              onOpenContact={() => setContactOpen(true)}
             />
             <PixelScene reducedMotion={reducedMotion} />
             <AnimationScene reducedMotion={reducedMotion} />

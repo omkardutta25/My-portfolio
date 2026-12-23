@@ -35,6 +35,7 @@ import {
   MacWallpaperId,
   runTerminalCommand,
 } from '../utils/macOsState';
+import { SafariBrowserApp } from './SafariBrowserApp';
 
 export const AUDIT_MODES = [
   {
@@ -316,69 +317,12 @@ export function MacFinderApp() {
   );
 }
 
-const SAFARI_BOOKMARKS = [
-  { id: 'home', title: 'Desi Muchads', url: COMPANY_CONFIG.links.mainSite, summary: 'Independent performance marketing, commerce, and engineering studio led by Omkar Dutta.' },
-  { id: 'services', title: 'Services', url: COMPANY_CONFIG.links.services, summary: 'Unit Economics, Meta & Google Ads, Shopify CRO, Quick Commerce, Web/ERP & Branding.' },
-  { id: 'linkedin', title: 'LinkedIn', url: SOCIAL_LINKS.linkedin, summary: 'Connect with Omkar Dutta (in/reodomkar) for executive updates & partnerships.' },
-  { id: 'instagram', title: 'Instagram', url: SOCIAL_LINKS.instagram, summary: 'Follow @reodomkar for behind-the-scenes brand building, music & photography.' },
-];
-
 export function MacSafariApp({
   onOpenFinanceInScreen,
 }: {
   onOpenFinanceInScreen: () => void;
 }) {
-  const [idx, setIdx] = useState(0);
-  const current = SAFARI_BOOKMARKS[idx];
-
-  return (
-    <div className="flex h-full flex-col text-left">
-      <div className="flex items-center gap-2 border-b border-white/[0.08] bg-white/[0.03] px-3 py-2">
-        <button type="button" aria-label="Previous bookmark" onClick={() => setIdx((i) => (i - 1 + SAFARI_BOOKMARKS.length) % SAFARI_BOOKMARKS.length)} className="cursor-pointer rounded p-1 text-[#A1A1AA] hover:text-white">
-          <ArrowLeft className="h-3.5 w-3.5" />
-        </button>
-        <button type="button" aria-label="Next bookmark" onClick={() => setIdx((i) => (i + 1) % SAFARI_BOOKMARKS.length)} className="cursor-pointer rounded p-1 text-[#A1A1AA] hover:text-white">
-          <ArrowRight className="h-3.5 w-3.5" />
-        </button>
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#09090B]/70 px-2.5 py-1 font-mono text-[10.5px] text-[#D4D4D8]">
-          <Globe className="h-3 w-3 shrink-0 text-[#38BDF8]" />
-          <span className="truncate">{current.url}</span>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap gap-1.5 border-b border-white/[0.06] px-3 py-1.5">
-        {SAFARI_BOOKMARKS.map((bm, i) => (
-          <button
-            key={bm.id}
-            type="button"
-            data-no-sheen="true"
-            onClick={() => setIdx(i)}
-            className={`cursor-pointer rounded-md px-2 py-0.5 text-[10.5px] ${i === idx ? 'bg-white/15 text-white' : 'text-[#A1A1AA] hover:text-white'}`}
-          >
-            {bm.title}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-        <div>
-          <p className="font-mono text-[10.5px] text-[#38BDF8]">Verified Bookmark</p>
-          <h3 className="mt-1 text-lg font-bold text-white">{current.title}</h3>
-          <p className="mt-2 text-xs leading-[1.6] text-[#A1A1AA]">{current.summary}</p>
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <a href={current.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#09090B] hover:bg-[#E4E4E7]">
-            <span>Visit Live Site</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
-          <button type="button" data-no-sheen="true" onClick={onOpenFinanceInScreen} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-4 py-1.5 text-xs text-white hover:bg-white/10">
-            <span>Open Finance Checkup</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+  return <SafariBrowserApp onOpenFinanceInScreen={onOpenFinanceInScreen} />;
 }
 
 export function MacCalendarApp() {

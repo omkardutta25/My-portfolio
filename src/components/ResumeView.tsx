@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Check, Download, Printer } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, Download, Printer } from 'lucide-react';
 import {
   COMPANY_CONFIG,
   CONSOLIDATED_SKILLS,
@@ -45,11 +45,15 @@ export function ResumeView({ onBackHome }: ResumeViewProps) {
         >
           <button
             type="button"
+            data-no-sheen="true"
+            data-testid="resume-back-home"
             onClick={onBackHome}
-            className="inline-flex min-h-[44px] items-center gap-2 text-sm text-[#A1A1AA] transition-colors hover:text-white cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-3.5 text-sm font-medium text-[#38BDF8] transition-colors hover:text-white cursor-pointer sm:gap-2 sm:border-transparent sm:bg-transparent sm:px-0 sm:text-[#A1A1AA]"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to Overview</span>
+            <ChevronLeft className="h-4.5 w-4.5 sm:hidden" aria-hidden="true" />
+            <ArrowLeft className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+            <span className="sm:hidden">Back</span>
+            <span className="hidden sm:inline">Back to Overview</span>
           </button>
 
           <div className="flex items-center gap-2.5">

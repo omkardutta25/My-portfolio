@@ -1,78 +1,72 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Calculator } from 'lucide-react';
 import { COMPANY_CONFIG, EXECUTIVE_PROFILE, STUDIO_METRICS } from '../data/portfolioData';
-import { computeProfitAdvisor, formatINRCompact } from '../utils/financeSuite';
+import {
+  MAC_ACCENTS,
+  MacAccentId,
+  MacAppId,
+  MacWallpaperId,
+} from '../utils/macOsState';
+import { AppleMobileDeviceView } from './AppleMobileDeviceViews';
+import { MAC_APP_ICON_COLORS, MAC_APP_ICONS } from './macAppRegistry';
+import {
+  AuditModeId,
+  MacAuditApp,
+  MacCalcApp,
+  MacCalendarApp,
+  MacFinderApp,
+  MacMailApp,
+  MacNotesApp,
+  MacSafariApp,
+  MacSettingsApp,
+  MacTerminalApp,
+} from './MacDesktopApps';
+import { MacFinanceApp, MacResumeApp } from './MacFinanceAndResumeApps';
 
 interface HeroSceneProps {
   reducedMotion: boolean;
   onNavigateFinance: () => void;
+  onNavigateResume: () => void;
+  onOpenContact: () => void;
 }
 
-interface BenchmarkPreset {
-  id: string;
-  label: string;
-  cogsPct: number;
-  shipPct: number;
-  feePct: number;
-  adPct: number;
-  fixedBase: number;
-  paybackDays: string;
-  accent: string;
+function formatClock(date: Date): string {
+  return date.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
 }
 
-const PRESETS: BenchmarkPreset[] = [
-  {
-    id: 'd2c',
-    label: 'D2C Apparel',
-    cogsPct: 0.34,
-    shipPct: 0.1,
-    feePct: 0.03,
-    adPct: 0.24,
-    fixedBase: 110000,
-    paybackDays: '22–30 days',
-    accent: '#A78BFA',
-  },
-  {
-    id: 'beauty',
-    label: 'Beauty & Care',
-    cogsPct: 0.26,
-    shipPct: 0.09,
-    feePct: 0.04,
-    adPct: 0.28,
-    fixedBase: 135000,
-    paybackDays: '18–26 days',
-    accent: '#38BDF8',
-  },
-  {
-    id: 'food',
-    label: 'Food & Q-Comm',
-    cogsPct: 0.42,
-    shipPct: 0.11,
-    feePct: 0.06,
-    adPct: 0.18,
-    fixedBase: 95000,
-    paybackDays: '14–21 days',
-    accent: '#C084FC',
-  },
-];
-
-export function HeroScene({ reducedMotion, onNavigateFinance }: HeroSceneProps) {
+export function HeroScene({
+  reducedMotion,
+  onNavigateFinance,
+  onNavigateResume,
+  onOpenContact,
+}: HeroSceneProps) {
   const headlineRef = useRef<HTMLDivElement>(null);
   const [hoverFX, setHoverFX] = useState({ active: false, x: 50, y: 50 });
-  const [presetId, setPresetId] = useState<string>(PRESETS[0].id);
-  const [revenue, setRevenue] = useState<number>(1200000);
 
-  const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
+  // Interactive iPad Pro Hero state (every native iPadOS option available right on page 1)
+  const [activeAppId, setActiveAppId] = useState<MacAppId | null>(null);
+  const [activeModeId, setActiveModeId] = useState<AuditModeId>('margin');
+  const [wallpaper, setWallpaper] = useState<MacWallpaperId>('obsidian');
+  const [accentId, setAccentId] = useState<MacAccentId>('violet');
+  const [brightness, setBrightness] = useState(100);
+  const [wifiOn, setWifiOn] = useState(true);
+  const [locked, setLocked] = useState(false);
+  const [showDesktopIcons, setShowDesktopIcons] = useState(true);
+  const [dockCompact, setDockCompact] = useState(false);
+  const [clockShort, setClockShort] = useState(() => formatClock(new Date()));
 
-  const snapshot = computeProfitAdvisor({
-    revenue,
-    cogs: revenue * preset.cogsPct,
-    shippingAndPack: revenue * preset.shipPct,
-    platformFees: revenue * preset.feePct,
-    adSpend: revenue * preset.adPct,
-    fixedCosts: preset.fixedBase,
-    taxRatePct: 25,
-  });
+  const accentHex = MAC_ACCENTS[accentId].hex;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setClockShort(formatClock(new Date()));
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const handleHeadlineMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'touch' || !headlineRef.current) return;
@@ -84,6 +78,69 @@ export function HeroScene({ reducedMotion, onNavigateFinance }: HeroSceneProps) 
 
   const handleHeadlineLeave = () => {
     setHoverFX((prev) => ({ ...prev, active: false }));
+  };
+
+  const handleResetDevice = () => {
+    setActiveAppId(null);
+    setWallpaper('obsidian');
+    setAccentId('violet');
+    setBrightness(100);
+    setWifiOn(true);
+    setLocked(false);
+    setShowDesktopIcons(true);
+    setDockCompact(false);
+  };
+
+  const renderAppBody = (id: MacAppId) => {
+    switch (id) {
+      case 'audit':
+        return (
+          <MacAuditApp
+            activeModeId={activeModeId}
+            onSelectMode={setActiveModeId}
+            onOpenContact={onOpenContact}
+            onOpenApp={setActiveAppId}
+          />
+        );
+      case 'finance':
+        return <MacFinanceApp onExpandFullPage={onNavigateFinance} />;
+      case 'resume':
+        return <MacResumeApp onOpenFullResume={onNavigateResume} />;
+      case 'calc':
+        return <MacCalcApp onOpenFinanceInScreen={() => setActiveAppId('finance')} />;
+      case 'finder':
+        return <MacFinderApp />;
+      case 'safari':
+        return <MacSafariApp onOpenFinanceInScreen={() => setActiveAppId('finance')} />;
+      case 'calendar':
+        return <MacCalendarApp />;
+      case 'notes':
+        return <MacNotesApp />;
+      case 'mail':
+        return <MacMailApp onOpenContact={onOpenContact} />;
+      case 'terminal':
+        return (
+          <MacTerminalApp
+            onOpenApp={setActiveAppId}
+            onNavigateFinance={() => setActiveAppId('finance')}
+          />
+        );
+      case 'settings':
+        return (
+          <MacSettingsApp
+            wallpaper={wallpaper}
+            onChangeWallpaper={setWallpaper}
+            accentId={accentId}
+            onChangeAccent={setAccentId}
+            brightness={brightness}
+            onChangeBrightness={setBrightness}
+            showDesktopIcons={showDesktopIcons}
+            onToggleDesktopIcons={() => setShowDesktopIcons((v) => !v)}
+            dockCompact={dockCompact}
+            onToggleDockCompact={() => setDockCompact((v) => !v)}
+          />
+        );
+    }
   };
 
   const proofItems = [
@@ -104,25 +161,20 @@ export function HeroScene({ reducedMotion, onNavigateFinance }: HeroSceneProps) 
     },
   ];
 
-  const cogsBar = Math.round(preset.cogsPct * 100);
-  const adBar = Math.round(preset.adPct * 100);
-  const opsBar = Math.round((preset.shipPct + preset.feePct) * 100);
-  const profitBar = Math.max(0, 100 - cogsBar - adBar - opsBar);
-
   return (
     <section
       aria-label="Executive Introduction"
-      className="relative flex min-h-[88svh] w-full items-center overflow-hidden bg-transparent pt-24 pb-12 sm:pt-28 sm:pb-16"
+      className="relative flex min-h-[88svh] w-full items-center overflow-hidden bg-transparent pt-22 pb-10 sm:pt-26 sm:pb-14"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_56%_48%_at_76%_44%,rgba(167,139,250,0.11),transparent_72%),radial-gradient(ellipse_46%_42%_at_18%_56%,rgba(56,189,248,0.08),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_56%_48%_at_76%_44%,rgba(167,139,250,0.12),transparent_72%),radial-gradient(ellipse_46%_42%_at_18%_56%,rgba(56,189,248,0.08),transparent_70%)]"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1240px] px-5 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column: Upgraded Bricolage Grotesque typography & direct executive actions */}
-          <div className="flex flex-col justify-center text-left lg:col-span-7">
+      <div className="relative z-10 mx-auto w-full max-w-[1320px] px-5 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
+          {/* Left Column: Executive Typography & Direct Actions */}
+          <div className="flex flex-col justify-center text-left lg:col-span-5">
             <div className="mb-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] sm:text-xs tracking-[0.04em] text-[#A1A1AA]">
               <span className="text-white">{EXECUTIVE_PROFILE.name}</span>
               <span aria-hidden="true" className="text-[#52525B]">·</span>
@@ -143,7 +195,7 @@ export function HeroScene({ reducedMotion, onNavigateFinance }: HeroSceneProps) 
               <h1
                 className="font-display relative font-extrabold tracking-[-0.042em] leading-[1.03] text-white transition-[text-shadow] duration-300"
                 style={{
-                  fontSize: 'clamp(2.45rem, 4.9vw, 4.35rem)',
+                  fontSize: 'clamp(2.15rem, 3.55vw, 3.35rem)',
                   textWrap: 'balance',
                   textShadow:
                     hoverFX.active && !reducedMotion
@@ -169,7 +221,7 @@ export function HeroScene({ reducedMotion, onNavigateFinance }: HeroSceneProps) 
                   {
                     '--hx': `${hoverFX.x.toFixed(2)}%`,
                     '--hy': `${hoverFX.y.toFixed(2)}%`,
-                    fontSize: 'clamp(2.45rem, 4.9vw, 4.35rem)',
+                    fontSize: 'clamp(2.15rem, 3.55vw, 3.35rem)',
                     textWrap: 'balance',
                     opacity: hoverFX.active && !reducedMotion ? 1 : 0,
                     transition: 'opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -182,17 +234,17 @@ export function HeroScene({ reducedMotion, onNavigateFinance }: HeroSceneProps) 
               </span>
             </div>
 
-            <p className="mt-5 max-w-[54ch] text-sm sm:text-base md:text-[17px] leading-[1.68] text-[#A1A1AA]">
+            <p className="mt-5 max-w-[48ch] text-sm sm:text-base leading-[1.68] text-[#A1A1AA]">
               Co-founder &amp; CFO at {COMPANY_CONFIG.shortName}. I help founders turn ad spend into predictable profit using unit economics, clean reporting, and fast digital systems.
             </p>
 
             {/* Primary & Secondary Executive Actions */}
-            <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href={COMPANY_CONFIG.links.contact}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-semibold text-[#09090B] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#E4E4E7] whitespace-nowrap"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#09090B] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#E4E4E7] whitespace-nowrap"
               >
                 <span>Book a Strategy / Margin Audit</span>
                 <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -202,7 +254,7 @@ export function HeroScene({ reducedMotion, onNavigateFinance }: HeroSceneProps) 
                 type="button"
                 data-no-sheen="true"
                 onClick={onNavigateFinance}
-                className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#A78BFA]/45 bg-[#A78BFA]/12 px-6 py-3 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#A78BFA] hover:bg-[#A78BFA]/20 whitespace-nowrap"
+                className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#A78BFA]/45 bg-[#A78BFA]/12 px-5 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#A78BFA] hover:bg-[#A78BFA]/20 whitespace-nowrap"
               >
                 <Calculator className="h-4 w-4 text-[#C4B5FD]" aria-hidden="true" />
                 <span>Open Finance Suite</span>
@@ -212,7 +264,7 @@ export function HeroScene({ reducedMotion, onNavigateFinance }: HeroSceneProps) 
                 href={COMPANY_CONFIG.links.mainSite}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-2 text-xs sm:text-sm font-medium text-[#A1A1AA] transition-colors hover:text-white whitespace-nowrap"
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 px-1 text-xs sm:text-sm font-medium text-[#A1A1AA] transition-colors hover:text-white whitespace-nowrap"
               >
                 <span>Explore {COMPANY_CONFIG.shortName}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -220,134 +272,37 @@ export function HeroScene({ reducedMotion, onNavigateFinance }: HeroSceneProps) 
             </div>
           </div>
 
-          {/* Right Column: Live Interactive CFO Unit-Economics Console (replaces 3D image completely) */}
-          <div className="flex items-stretch lg:col-span-5">
-            <div
-              data-testid="hero-cfo-console"
-              className="flex w-full flex-col justify-between rounded-3xl border border-white/[0.13] bg-white/[0.035] p-5 shadow-[0_32px_90px_rgba(0,0,0,0.52)] backdrop-blur-xl sm:p-6"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
-                  <div>
-                    <p className="font-mono text-[10.5px] tracking-[0.06em] text-[#C4B5FD]">
-                      Live P&amp;L Model
-                    </p>
-                    <h2 className="font-display mt-0.5 text-lg font-bold tracking-[-0.02em] text-white">
-                      Quick Margin Snapshot
-                    </h2>
-                  </div>
-                  <span className="font-mono text-[11px] text-[#A1A1AA]">{preset.paybackDays}</span>
-                </div>
-
-                {/* Preset Switcher */}
-                <div
-                  role="tablist"
-                  aria-label="Business benchmark presets"
-                  className="mt-4 flex flex-wrap gap-1.5"
-                >
-                  {PRESETS.map((item) => {
-                    const active = item.id === preset.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        data-no-sheen="true"
-                        onClick={() => setPresetId(item.id)}
-                        className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                          active
-                            ? 'bg-white text-[#09090B] font-semibold'
-                            : 'border border-white/[0.1] bg-white/[0.03] text-[#A1A1AA] hover:text-white'
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Live Monthly Revenue Slider */}
-                <label className="mt-5 block">
-                  <div className="mb-1.5 flex items-center justify-between text-xs">
-                    <span className="text-[#D4D4D8]">Monthly Revenue</span>
-                    <span className="font-mono text-sm font-semibold tabular-nums text-white">
-                      {formatINRCompact(revenue)}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={200000}
-                    max={5000000}
-                    step={50000}
-                    value={revenue}
-                    aria-label="Preview monthly revenue"
-                    onChange={(e) => setRevenue(Number(e.target.value))}
-                    className="w-full cursor-pointer accent-[#A78BFA]"
-                  />
-                </label>
-
-                {/* Live 2x2 Computed Readout */}
-                <div className="mt-5 grid grid-cols-2 gap-2.5">
-                  <div className="rounded-2xl border border-white/[0.08] bg-[#09090B]/50 p-3">
-                    <p className="font-mono text-[10px] text-[#A1A1AA]">Gross Profit</p>
-                    <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#38BDF8]">
-                      {formatINRCompact(snapshot.grossProfit)}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-white/[0.08] bg-[#09090B]/50 p-3">
-                    <p className="font-mono text-[10px] text-[#A1A1AA]">Ad Budget Ceiling</p>
-                    <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#FB7185]">
-                      {formatINRCompact(revenue * preset.adPct)}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-white/[0.08] bg-[#09090B]/50 p-3">
-                    <p className="font-mono text-[10px] text-[#A1A1AA]">Est. Net Profit</p>
-                    <p
-                      data-testid="hero-console-net"
-                      className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#A78BFA]"
-                    >
-                      {formatINRCompact(snapshot.netProfit)}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-white/[0.08] bg-[#09090B]/50 p-3">
-                    <p className="font-mono text-[10px] text-[#A1A1AA]">Break-Even ROAS</p>
-                    <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-white">
-                      {snapshot.breakEvenRoas !== null ? `${snapshot.breakEvenRoas}x` : '—'}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Clean proportional allocation bar */}
-                <div className="mt-5 space-y-1.5">
-                  <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                    <div style={{ width: `${cogsBar}%` }} className="bg-[#38BDF8]" />
-                    <div style={{ width: `${adBar}%` }} className="bg-[#FB7185]" />
-                    <div style={{ width: `${opsBar}%` }} className="bg-[#FBBF24]" />
-                    <div style={{ width: `${profitBar}%` }} className="bg-[#A78BFA]" />
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] text-[#A1A1AA]">
-                    <span>COGS {cogsBar}% · Ads {adBar}% · Ops {opsBar}%</span>
-                    <span className="text-[#C4B5FD]">Contrib {profitBar}%</span>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                data-no-sheen="true"
-                onClick={onNavigateFinance}
-                className="mt-6 flex min-h-[42px] w-full cursor-pointer items-center justify-between rounded-2xl border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-xs font-medium text-white transition-colors hover:border-[#A78BFA]/55 hover:bg-[#A78BFA]/12"
-              >
-                <span>Run full Profit, Runway, GST, EMI &amp; SIP tools</span>
-                <ArrowUpRight className="h-4 w-4 text-[#C4B5FD]" aria-hidden="true" />
-              </button>
-            </div>
+          {/* Right Column: Full-Featured Interactive iPad Pro (4:3 Landscape Aspect Ratio) */}
+          <div className="flex flex-col items-center justify-center lg:col-span-7">
+            <AppleMobileDeviceView
+              mode="ipad"
+              variant="hero"
+              appsIcons={MAC_APP_ICONS}
+              appIconColors={MAC_APP_ICON_COLORS}
+              wallpaper={wallpaper}
+              onChangeWallpaper={setWallpaper}
+              accentId={accentId}
+              onChangeAccent={setAccentId}
+              brightness={brightness}
+              onChangeBrightness={setBrightness}
+              wifiOn={wifiOn}
+              onToggleWifi={() => setWifiOn((v) => !v)}
+              locked={locked}
+              onToggleLock={setLocked}
+              accentHex={accentHex}
+              clockShort={clockShort}
+              bigClock={clockShort}
+              activeAppId={activeAppId}
+              onOpenApp={setActiveAppId}
+              onCloseApp={() => setActiveAppId(null)}
+              onResetDevice={handleResetDevice}
+              renderAppBody={renderAppBody}
+            />
           </div>
         </div>
 
         {/* Full-width 4-column proof strip */}
-        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/[0.08] pt-6 sm:mt-12 lg:grid-cols-4">
+        <div className="mt-9 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/[0.08] pt-6 sm:mt-11 lg:grid-cols-4">
           {proofItems.map((item) => (
             <div key={item.label} className="min-w-0">
               <p className="font-mono text-2xl sm:text-[1.7rem] font-semibold tracking-[-0.03em] tabular-nums text-white">

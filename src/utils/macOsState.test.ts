@@ -3,13 +3,17 @@ import assert from 'node:assert/strict';
 import {
   closeMacApp,
   createInitialMacWindows,
+  detectDeviceKind,
   filterSpotlightApps,
   getActiveAppId,
   MAC_APPS,
+  minimizeAllMacApps,
   minimizeMacApp,
   moveMacWindow,
   openMacApp,
+  restoreAllMacApps,
   runTerminalCommand,
+  tileMacWindow,
   toggleMaximizeMacApp,
 } from './macOsState';
 
@@ -72,4 +76,39 @@ test('runTerminalCommand opens finance and resume in-screen and handles core com
   assert.equal(runTerminalCommand('open settings').openApp, 'settings');
   assert.equal(runTerminalCommand('clear').clear, true);
   assert.ok(runTerminalCommand('foo123').lines[0].includes('Command not found'));
+});
+
+test('detectDeviceKind separates mobile iPhone, tablet iPad, and desktop Mac cleanly', () => {
+  assert.equal(detectDeviceKind(390, 'Mozilla/5.0 iPhone'), 'iphone');
+  assert.equal(detectDeviceKind(768, 'Mozilla/5.0 iPad'), 'ipad');
+  assert.equal(detectDeviceKind(1024, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)', 5), 'ipad');
+  assert.equal(detectDeviceKind(1180, 'Mozilla/5.0 (Linux; Android 13; SM-X900)'), 'ipad');
+  assert.equal(detectDeviceKind(1440, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)', 0), 'mac');
+  assert.equal(detectDeviceKind(1280, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 0), 'mac');
+});
+
+test('tileMacWindow, minimizeAllMacApps, and restoreAllMacApps manage window layout properly', () => {
+  let state = createInitialMacWindows();
+  state = openMacApp(state, 'finance');
+  state = tileMacWindow(state, 'audit', 'left');
+  state = tileMacWindow(state, 'finance', 'right');
+  assert.equal(state.audit.x, 0.5);
+  assert.equal(state.audit.widthPct, 49);
+  assert.equal(state.finance.x, 50.5);
+  assert.equal(state.finance.heightPct, 97);
+
+  state = toggleMaximizeMacApp(state, 'finance');
+  assert.equal(state.finance.maximized, true);
+  state = toggleMaximizeMacApp(state, 'finance');
+  assert.equal(state.finance.maximized, false);
+
+  state = minimizeAllMacApps(state);
+  assert.equal(state.audit.minimized, true);
+  assert.equal(state.finance.minimized, true);
+  assert.equal(getActiveAppId(state), null);
+
+  state = restoreAllMacApps(state);
+  assert.equal(state.audit.minimized, false);
+  assert.equal(state.finance.minimized, false);
+  assert.equal(getActiveAppId(state), 'finance');
 });

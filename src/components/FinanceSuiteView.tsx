@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Calculator,
+  ChevronLeft,
   ClipboardCheck,
   Download,
   FileBarChart2,
@@ -900,11 +901,15 @@ export function FinanceSuiteView({ onBackHome, onOpenContact }: FinanceSuiteView
           <div>
             <button
               type="button"
+              data-no-sheen="true"
+              data-testid="finance-back-home"
               onClick={onBackHome}
-              className="mb-3 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#A1A1AA] transition-colors hover:text-white"
+              className="mb-3 inline-flex min-h-[40px] cursor-pointer items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-xs font-medium text-[#38BDF8] transition-colors hover:border-white/30 hover:text-white sm:border-transparent sm:bg-transparent sm:px-0 sm:text-[#A1A1AA]"
             >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Back to Portfolio</span>
+              <ChevronLeft className="h-4 w-4 sm:hidden" aria-hidden="true" />
+              <ArrowLeft className="hidden h-3.5 w-3.5 sm:block" aria-hidden="true" />
+              <span className="sm:hidden">Back</span>
+              <span className="hidden sm:inline">Back to Portfolio</span>
             </button>
             <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.035em] text-white">
               Executive Finance Suite

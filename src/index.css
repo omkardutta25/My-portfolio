@@ -561,8 +561,126 @@ html.custom-cursor-active * {
 [data-reduced-motion="true"] .jet-flame-core,
 [data-reduced-motion="true"] .jet-flame-diamonds,
 [data-reduced-motion="true"] .jet-nozzle-plume,
-[data-reduced-motion="true"] .jet-heat-haze {
+[data-reduced-motion="true"] .jet-heat-haze,
+[data-reduced-motion="true"] .mac-window-minimizing,
+[data-reduced-motion="true"] .mac-window-restoring,
+[data-reduced-motion="true"] .mac-window-closing,
+[data-reduced-motion="true"] .ios-app-open,
+[data-reduced-motion="true"] .ios-sheet-enter,
+[data-reduced-motion="true"] .mac-panel-enter {
   animation: none !important;
+  transition: none !important;
+}
+
+/* Hide scrollbars cleanly on swipeable/scrollable Mac menu bar strip */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Authentic macOS Genie-style window minimize, restore, and close */
+@keyframes macWindowMinimize {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1, 1) perspective(700px) rotateX(0deg);
+  }
+  55% {
+    opacity: 0.78;
+    transform: translate3d(0, 42%, 0) scale(0.46, 0.28) perspective(700px) rotateX(18deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 88%, 0) scale(0.12, 0.08) perspective(700px) rotateX(24deg);
+  }
+}
+
+@keyframes macWindowRestore {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 75%, 0) scale(0.18, 0.14) perspective(700px) rotateX(18deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1, 1) perspective(700px) rotateX(0deg);
+  }
+}
+
+@keyframes macWindowClose {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes macPanelEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes iosAppOpen {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes iosSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.mac-window-minimizing {
+  transform-origin: center bottom;
+  pointer-events: none;
+  animation: macWindowMinimize 0.34s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.mac-window-restoring {
+  transform-origin: center bottom;
+  animation: macWindowRestore 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mac-window-closing {
+  transform-origin: center center;
+  pointer-events: none;
+  animation: macWindowClose 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.mac-panel-enter {
+  transform-origin: top center;
+  animation: macPanelEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ios-app-open {
+  transform-origin: center center;
+  animation: iosAppOpen 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ios-sheet-enter {
+  animation: iosSheetEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Reduced motion CSS fallback */

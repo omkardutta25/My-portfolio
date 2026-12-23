@@ -19,6 +19,28 @@ export interface MacAppMeta {
   accent: string;
 }
 
+export type DeviceKind = 'mac' | 'ipad' | 'iphone';
+
+export function detectDeviceKind(
+  width: number,
+  userAgent = '',
+  maxTouchPoints = 0
+): DeviceKind {
+  const ua = userAgent.toLowerCase();
+  // Explicit mobile phone widths always show iPhone
+  if (width < 640) return 'iphone';
+  // Explicit mobile phone user-agents on landscape or compact screens
+  const isPhoneUA = /iphone|ipod|android.*mobile|windows phone/.test(ua);
+  if (isPhoneUA && width < 920) return 'iphone';
+  // Tablet detection: viewport width 640-1023, explicit tablet UA, or iPadOS desktop-mode UA (Macintosh + multi-touch)
+  const isTabletUA =
+    /ipad|tablet|playbook|silk|kindle/.test(ua) ||
+    (/android/.test(ua) && !/mobile/.test(ua)) ||
+    (/macintosh/.test(ua) && maxTouchPoints > 1);
+  if (isTabletUA || width < 1024) return 'ipad';
+  return 'mac';
+}
+
 export interface MacWindowState {
   id: MacAppId;
   open: boolean;
@@ -27,6 +49,8 @@ export interface MacWindowState {
   x: number;
   y: number;
   z: number;
+  widthPct?: number;
+  heightPct?: number;
 }
 
 export type MacWallpaperId = 'obsidian' | 'violet' | 'horizon' | 'graphite';
@@ -232,8 +256,86 @@ export function moveMacWindow(
   const clampedY = Math.max(0, Math.min(26, yPct));
   return {
     ...windows,
-    [id]: { ...windows[id], x: clampedX, y: clampedY },
+    [id]: { ...windows[id], x: clampedX, y: clampedY, widthPct: undefined, heightPct: undefined },
   };
+}
+
+export function tileMacWindow(
+  windows: Record<MacAppId, MacWindowState>,
+  id: MacAppId,
+  placement: 'left' | 'right' | 'center'
+): Record<MacAppId, MacWindowState> {
+  const nextZ = getMaxZ(windows) + 1;
+  if (placement === 'left') {
+    return {
+      ...windows,
+      [id]: {
+        ...windows[id],
+        open: true,
+        minimized: false,
+        maximized: false,
+        x: 0.5,
+        y: 1,
+        widthPct: 49,
+        heightPct: 97,
+        z: nextZ,
+      },
+    };
+  }
+  if (placement === 'right') {
+    return {
+      ...windows,
+      [id]: {
+        ...windows[id],
+        open: true,
+        minimized: false,
+        maximized: false,
+        x: 50.5,
+        y: 1,
+        widthPct: 49,
+        heightPct: 97,
+        z: nextZ,
+      },
+    };
+  }
+  return {
+    ...windows,
+    [id]: {
+      ...windows[id],
+      open: true,
+      minimized: false,
+      maximized: false,
+      x: 10,
+      y: 4,
+      widthPct: 76,
+      heightPct: 88,
+      z: nextZ,
+    },
+  };
+}
+
+export function minimizeAllMacApps(
+  windows: Record<MacAppId, MacWindowState>
+): Record<MacAppId, MacWindowState> {
+  const next = { ...windows };
+  for (const key of Object.keys(next) as MacAppId[]) {
+    if (next[key].open) {
+      next[key] = { ...next[key], minimized: true, maximized: false };
+    }
+  }
+  return next;
+}
+
+export function restoreAllMacApps(
+  windows: Record<MacAppId, MacWindowState>
+): Record<MacAppId, MacWindowState> {
+  const next = { ...windows };
+  for (const key of Object.keys(next) as MacAppId[]) {
+    if (next[key].open) {
+      next[key] = { ...next[key], minimized: false };
+    }
+  }
+  return next;
 }
 
 export function getActiveAppId(windows: Record<MacAppId, MacWindowState>): MacAppId | null {

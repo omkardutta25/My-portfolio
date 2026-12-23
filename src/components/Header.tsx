@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, PauseCircle, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronLeft, PauseCircle, Sparkles } from 'lucide-react';
 import { COMPANY_CONFIG, EXECUTIVE_PROFILE, SOCIAL_LINKS } from '../data/portfolioData';
 
 export type ActiveView = 'home' | 'finance' | 'resume';
@@ -73,16 +73,22 @@ export function Header({
       const bar = progressBarRef.current;
       const plane = progressPlaneRef.current;
       const track = progressTrackRef.current;
+      const trackWidth = track ? track.clientWidth : 1000;
+      // Keep the entire fighter jet nose-to-nozzle cleanly visible from 0% to 100% scroll
+      const padLeft = trackWidth >= 640 ? 54 : 42;
+      const padRight = 10;
+      const usableWidth = Math.max(80, trackWidth - padLeft - padRight);
+      const jetNoseX = padLeft + clamped * usableWidth;
+
       if (bar) {
-        const rightPct = (1 - clamped) * 100;
-        bar.style.clipPath = `inset(0 ${rightPct.toFixed(3)}% 0 0)`;
-        bar.style.opacity = clamped > 0.002 ? '1' : '0';
+        const tailClipX = Math.max(0, jetNoseX - 24);
+        const rightPx = Math.max(0, trackWidth - tailClipX);
+        bar.style.clipPath = `inset(0 ${rightPx.toFixed(1)}px 0 0)`;
+        bar.style.opacity = clamped > 0.004 ? '1' : '0';
       }
       if (plane && track) {
-        const nozzleOffset = 14;
-        const maxTravel = Math.max(0, track.clientWidth - 46 + nozzleOffset);
-        const x = clamped * maxTravel - nozzleOffset;
-        plane.style.transform = `translate3d(${x.toFixed(2)}px, -50%, 0)`;
+        const planeX = jetNoseX - 52;
+        plane.style.transform = `translate3d(${planeX.toFixed(2)}px, -50%, 0)`;
       }
     };
 
@@ -206,14 +212,32 @@ export function Header({
         }`}
       >
         <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-6 md:px-10">
-          <div className="flex items-center gap-4 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+            {activeView !== 'home' && !menuOpen && (
+              <button
+                type="button"
+                data-no-sheen="true"
+                data-testid="mobile-header-back"
+                aria-label="Back to Overview"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onNavigateHome();
+                }}
+                className="md:hidden -ml-1.5 inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-0.5 rounded-full pr-2 text-sm font-medium text-[#38BDF8] active:opacity-70"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                <span>Back</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
                 setMenuOpen(false);
                 onNavigateHome();
               }}
-              className="min-h-[44px] inline-flex items-center whitespace-nowrap shrink-0 text-[15px] font-semibold tracking-[-0.02em] transition-opacity duration-200 hover:opacity-75 cursor-pointer"
+              className={`min-h-[44px] inline-flex items-center whitespace-nowrap shrink-0 text-[15px] font-semibold tracking-[-0.02em] transition-opacity duration-200 hover:opacity-75 cursor-pointer ${
+                activeView !== 'home' && !menuOpen ? 'hidden md:inline-flex' : ''
+              }`}
             >
               {EXECUTIVE_PROFILE.name}
             </button>
@@ -318,11 +342,12 @@ export function Header({
           </div>
         </div>
 
-        {/* Smooth Laminar Fighter Jet Afterburner Exhaust Trail */}
+        {/* Smooth Laminar Fighter Jet Scroll Progress Bar */}
         <div
           ref={progressTrackRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-[-2px] h-[6px] overflow-visible"
+          data-testid="jet-progress-rail"
+          className="pointer-events-none absolute inset-x-0 bottom-[-2px] h-[5px] overflow-visible"
         >
           <div
             ref={progressBarRef}
@@ -337,10 +362,11 @@ export function Header({
             <div className="jet-flame-diamonds absolute left-0 top-1/2 h-[2.5px] -translate-y-1/2 opacity-85" />
           </div>
 
+          {/* Supersonic Delta-Wing Fighter Jet */}
           <div
             ref={progressPlaneRef}
             data-testid="scroll-progress-airplane"
-            style={{ transform: 'translate3d(-14px, -50%, 0)' }}
+            style={{ transform: 'translate3d(-34px, -50%, 0)' }}
             className="absolute left-0 top-1/2 flex h-7 w-14 items-center justify-end will-change-transform"
           >
             {/* Soft laminar heat haze exiting twin nozzles */}
@@ -400,7 +426,17 @@ export function Header({
             : 'pointer-events-none opacity-0'
         }`}
       >
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
+          <button
+            type="button"
+            data-no-sheen="true"
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={() => setMenuOpen(false)}
+            className="-ml-1.5 inline-flex min-h-[40px] w-fit cursor-pointer items-center gap-0.5 text-sm font-medium text-[#38BDF8] active:opacity-70"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            <span>Back</span>
+          </button>
           <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
             {[
               {

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Link2, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { COMPANY_CONFIG } from '../data/portfolioData';
-import { getActiveEdges, getConnectedIds } from '../utils/craftGraph';
+import { CraftInteractiveLab } from './CraftInteractiveLab';
+import { UnifiedBoxNav } from './UnifiedBoxNav';
 
 interface FreeTimeSceneProps {
   reducedMotion: boolean;
@@ -147,10 +148,11 @@ function TileArtwork({ id, index, tag }: { id: string; index: string; tag: strin
             stroke="#A78BFA"
             strokeWidth="2.5"
             strokeLinecap="round"
+            className="craft-curve"
           />
-          <circle cx="150" cy="112" r="4" fill="#09090B" stroke="#A78BFA" strokeWidth="2" />
-          <circle cx="222" cy="70" r="4.5" fill="#09090B" stroke="#38BDF8" strokeWidth="2" />
-          <circle cx="286" cy="44" r="6" fill="#C4B5FD" />
+          <circle cx="150" cy="112" r="4" fill="#09090B" stroke="#A78BFA" strokeWidth="2" className="craft-dot" />
+          <circle cx="222" cy="70" r="4.5" fill="#09090B" stroke="#38BDF8" strokeWidth="2" className="craft-dot" />
+          <circle cx="286" cy="44" r="6" fill="#C4B5FD" className="craft-dot" />
           <text x="20" y="28" fill="#DDD6FE" fillOpacity="0.9" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
             {index} · {tag}
           </text>
@@ -171,11 +173,11 @@ function TileArtwork({ id, index, tag }: { id: string; index: string; tag: strin
             </linearGradient>
           </defs>
           <rect width="320" height="220" fill="url(#paidBg)" />
-          <rect x="44" y="60" width="68" height="92" rx="10" fill="#110B10" stroke="#FB7185" strokeOpacity="0.45" strokeWidth="1.4" />
-          <rect x="126" y="46" width="68" height="106" rx="10" fill="#110B10" stroke="#FBBF24" strokeOpacity="0.45" strokeWidth="1.4" />
-          <rect x="208" y="68" width="68" height="84" rx="10" fill="#110B10" stroke="#38BDF8" strokeOpacity="0.45" strokeWidth="1.4" />
-          <path d="M 16 128 Q 92 98 160 112 T 304 64" fill="none" stroke="url(#paidStroke)" strokeWidth="2.4" strokeLinecap="round" />
-          <circle cx="268" cy="78" r="4.5" fill="#C4B5FD" />
+          <rect x="44" y="60" width="68" height="92" rx="10" fill="#110B10" stroke="#FB7185" strokeOpacity="0.45" strokeWidth="1.4" className="craft-float craft-float-1" />
+          <rect x="126" y="46" width="68" height="106" rx="10" fill="#110B10" stroke="#FBBF24" strokeOpacity="0.45" strokeWidth="1.4" className="craft-float craft-float-2" />
+          <rect x="208" y="68" width="68" height="84" rx="10" fill="#110B10" stroke="#38BDF8" strokeOpacity="0.45" strokeWidth="1.4" className="craft-float craft-float-3" />
+          <path d="M 16 128 Q 92 98 160 112 T 304 64" fill="none" stroke="url(#paidStroke)" strokeWidth="2.4" strokeLinecap="round" className="craft-curve" />
+          <circle cx="268" cy="78" r="4.5" fill="#C4B5FD" className="craft-dot" />
           <text x="20" y="28" fill="#FECDD3" fillOpacity="0.9" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
             {index} · {tag}
           </text>
@@ -192,13 +194,13 @@ function TileArtwork({ id, index, tag }: { id: string; index: string; tag: strin
             </linearGradient>
           </defs>
           <rect width="320" height="220" fill="url(#engBg)" />
-          <rect x="34" y="54" width="252" height="28" rx="8" fill="#0D1624" stroke="#38BDF8" strokeOpacity="0.45" strokeWidth="1.4" />
-          <circle cx="52" cy="68" r="3" fill="#FB7185" />
-          <circle cx="64" cy="68" r="3" fill="#FBBF24" />
-          <circle cx="76" cy="68" r="3" fill="#A78BFA" />
-          <rect x="34" y="96" width="118" height="62" rx="8" fill="#38BDF8" fillOpacity="0.08" stroke="#38BDF8" strokeOpacity="0.32" />
-          <rect x="166" y="96" width="120" height="28" rx="6" fill="#A78BFA" fillOpacity="0.12" stroke="#A78BFA" strokeOpacity="0.4" />
-          <rect x="166" y="130" width="120" height="28" rx="6" fill="#C084FC" fillOpacity="0.1" stroke="#C084FC" strokeOpacity="0.35" />
+          <rect x="34" y="54" width="252" height="28" rx="8" fill="#0D1624" stroke="#38BDF8" strokeOpacity="0.45" strokeWidth="1.4" className="craft-module" />
+          <circle cx="52" cy="68" r="3" fill="#FB7185" className="craft-dot" />
+          <circle cx="64" cy="68" r="3" fill="#FBBF24" className="craft-dot" />
+          <circle cx="76" cy="68" r="3" fill="#A78BFA" className="craft-dot" />
+          <rect x="34" y="96" width="118" height="62" rx="8" fill="#38BDF8" fillOpacity="0.08" stroke="#38BDF8" strokeOpacity="0.32" className="craft-module" />
+          <rect x="166" y="96" width="120" height="28" rx="6" fill="#A78BFA" fillOpacity="0.12" stroke="#A78BFA" strokeOpacity="0.4" className="craft-module" />
+          <rect x="166" y="130" width="120" height="28" rx="6" fill="#C084FC" fillOpacity="0.1" stroke="#C084FC" strokeOpacity="0.35" className="craft-module" />
           <text x="20" y="28" fill="#BAE6FD" fillOpacity="0.9" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
             {index} · {tag}
           </text>
@@ -216,12 +218,12 @@ function TileArtwork({ id, index, tag }: { id: string; index: string; tag: strin
           </defs>
           <rect width="320" height="220" fill="url(#biBg)" />
           <g fill="#A78BFA">
-            <rect x="46" y="128" width="24" height="36" rx="4" fillOpacity="0.28" />
-            <rect x="86" y="108" width="24" height="56" rx="4" fillOpacity="0.45" />
-            <rect x="126" y="92" width="24" height="72" rx="4" fillOpacity="0.62" />
-            <rect x="166" y="76" width="24" height="88" rx="4" fill="#38BDF8" fillOpacity="0.72" />
-            <rect x="206" y="88" width="24" height="76" rx="4" fill="#C084FC" fillOpacity="0.72" />
-            <rect x="246" y="62" width="24" height="102" rx="4" fill="#C4B5FD" fillOpacity="0.9" />
+            <rect x="46" y="128" width="24" height="36" rx="4" fillOpacity="0.28" className="craft-bar craft-bar-1" />
+            <rect x="86" y="108" width="24" height="56" rx="4" fillOpacity="0.45" className="craft-bar craft-bar-2" />
+            <rect x="126" y="92" width="24" height="72" rx="4" fillOpacity="0.62" className="craft-bar craft-bar-3" />
+            <rect x="166" y="76" width="24" height="88" rx="4" fill="#38BDF8" fillOpacity="0.72" className="craft-bar craft-bar-4" />
+            <rect x="206" y="88" width="24" height="76" rx="4" fill="#C084FC" fillOpacity="0.72" className="craft-bar craft-bar-5" />
+            <rect x="246" y="62" width="24" height="102" rx="4" fill="#C4B5FD" fillOpacity="0.9" className="craft-bar craft-bar-6" />
           </g>
           <text x="20" y="28" fill="#DDD6FE" fillOpacity="0.9" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
             {index} · {tag}
@@ -239,16 +241,16 @@ function TileArtwork({ id, index, tag }: { id: string; index: string; tag: strin
             </linearGradient>
           </defs>
           <rect width="320" height="220" fill="url(#opsBg)" />
-          <g stroke="#FBBF24" strokeOpacity="0.45" strokeWidth="1.5">
+          <g stroke="#FBBF24" strokeOpacity="0.45" strokeWidth="1.5" className="craft-curve">
             <line x1="78" y1="108" x2="146" y2="74" />
             <line x1="78" y1="108" x2="146" y2="142" />
             <line x1="174" y1="74" x2="242" y2="108" />
             <line x1="174" y1="142" x2="242" y2="108" />
           </g>
-          <rect x="44" y="92" width="44" height="32" rx="7" fill="#09090B" stroke="#FBBF24" strokeWidth="1.6" />
-          <rect x="138" y="58" width="44" height="32" rx="7" fill="#09090B" stroke="#38BDF8" strokeWidth="1.6" />
-          <rect x="138" y="126" width="44" height="32" rx="7" fill="#09090B" stroke="#FB7185" strokeWidth="1.6" />
-          <rect x="232" y="92" width="44" height="32" rx="7" fill="#09090B" stroke="#A78BFA" strokeWidth="1.6" />
+          <rect x="44" y="92" width="44" height="32" rx="7" fill="#09090B" stroke="#FBBF24" strokeWidth="1.6" className="craft-node craft-node-1" />
+          <rect x="138" y="58" width="44" height="32" rx="7" fill="#09090B" stroke="#38BDF8" strokeWidth="1.6" className="craft-node craft-node-2" />
+          <rect x="138" y="126" width="44" height="32" rx="7" fill="#09090B" stroke="#FB7185" strokeWidth="1.6" className="craft-node craft-node-3" />
+          <rect x="232" y="92" width="44" height="32" rx="7" fill="#09090B" stroke="#A78BFA" strokeWidth="1.6" className="craft-node craft-node-4" />
           <text x="20" y="28" fill="#FDE68A" fillOpacity="0.9" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
             {index} · {tag}
           </text>
@@ -265,9 +267,9 @@ function TileArtwork({ id, index, tag }: { id: string; index: string; tag: strin
             </linearGradient>
           </defs>
           <rect width="320" height="220" fill="url(#brandBg)" />
-          <circle cx="118" cy="108" r="42" fill="none" stroke="#C4B5FD" strokeOpacity="0.56" strokeWidth="1.8" />
-          <circle cx="164" cy="108" r="42" fill="none" stroke="#38BDF8" strokeOpacity="0.54" strokeWidth="1.8" />
-          <circle cx="210" cy="108" r="42" fill="none" stroke="#A78BFA" strokeOpacity="0.58" strokeWidth="1.8" />
+          <circle cx="118" cy="108" r="42" fill="none" stroke="#C4B5FD" strokeOpacity="0.56" strokeWidth="1.8" className="craft-ring craft-ring-1" />
+          <circle cx="164" cy="108" r="42" fill="none" stroke="#38BDF8" strokeOpacity="0.54" strokeWidth="1.8" className="craft-ring craft-ring-2" />
+          <circle cx="210" cy="108" r="42" fill="none" stroke="#A78BFA" strokeOpacity="0.58" strokeWidth="1.8" className="craft-ring craft-ring-3" />
           <text x="20" y="28" fill="#DDD6FE" fillOpacity="0.9" fontFamily="JetBrains Mono, monospace" fontSize="9.5">
             {index} · {tag}
           </text>
@@ -276,33 +278,20 @@ function TileArtwork({ id, index, tag }: { id: string; index: string; tag: strin
   }
 }
 
-interface Point {
-  x: number;
-  y: number;
-}
-
 interface TiltCardProps {
   tile: CraftTile;
   selected: boolean;
-  isLinked: boolean;
-  dimmed: boolean;
   blurredMenu: boolean;
   onSelect: () => void;
-  onHoverChange: (hovered: boolean) => void;
   reducedMotion: boolean;
-  registerRef: (el: HTMLButtonElement | null) => void;
 }
 
 function TiltCraftCard({
   tile,
   selected,
-  isLinked,
-  dimmed,
   blurredMenu,
   onSelect,
-  onHoverChange,
   reducedMotion,
-  registerRef,
 }: TiltCardProps) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, hovered: false });
 
@@ -322,18 +311,12 @@ function TiltCraftCard({
 
   const handlePointerLeave = () => {
     setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, hovered: false });
-    onHoverChange(false);
   };
 
-  const borderColor = selected
-    ? tile.accent
-    : isLinked && !blurredMenu
-      ? `${tile.accent}99`
-      : undefined;
+  const borderColor = selected ? tile.accent : undefined;
 
   return (
     <button
-      ref={registerRef}
       type="button"
       tabIndex={blurredMenu ? -1 : 0}
       aria-hidden={blurredMenu || undefined}
@@ -341,10 +324,8 @@ function TiltCraftCard({
       aria-pressed={selected}
       data-no-sheen="true"
       data-craft-card={tile.id}
-      data-linked={isLinked ? 'true' : 'false'}
       data-blurred={blurredMenu ? 'true' : 'false'}
       onPointerMove={handlePointerMove}
-      onPointerEnter={() => !blurredMenu && onHoverChange(true)}
       onPointerLeave={handlePointerLeave}
       style={{
         transform: reducedMotion
@@ -353,7 +334,7 @@ function TiltCraftCard({
             ? 'scale(0.97)'
             : `perspective(900px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(
                 2
-              )}deg) scale(${tilt.hovered ? 1.03 : isLinked ? 1.01 : 1})`,
+              )}deg) scale(${tilt.hovered ? 1.03 : 1})`,
         transition: tilt.hovered
           ? 'transform 0.12s ease-out, border-color 0.2s ease, opacity 0.3s ease, filter 0.3s ease'
           : 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, opacity 0.3s ease, filter 0.3s ease',
@@ -362,25 +343,10 @@ function TiltCraftCard({
       className={`group relative z-10 aspect-[16/10] w-full overflow-hidden rounded-xl border bg-[#111114]/80 text-left shadow-lg transition-transform duration-200 hover:-translate-y-1 active:-translate-y-1 sm:aspect-[16/11] sm:rounded-2xl will-change-transform ${
         blurredMenu
           ? 'pointer-events-none border-white/[0.06] opacity-30 blur-[4px]'
-          : dimmed
-            ? 'border-white/[0.06] opacity-55 hover:opacity-100 cursor-pointer'
-            : 'border-white/10 hover:border-white/25 opacity-100 cursor-pointer'
+          : 'border-white/10 hover:border-white/25 opacity-100 cursor-pointer'
       }`}
     >
       <TileArtwork id={tile.id} index={tile.index} tag={tile.tag} />
-
-      {!blurredMenu && isLinked && (
-        <span
-          style={{
-            color: tile.accent,
-            backgroundColor: 'rgba(9, 9, 11, 0.72)',
-            borderColor: `${tile.accent}66`,
-          }}
-          className="pointer-events-none absolute right-2.5 top-2.5 rounded-full border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] backdrop-blur-sm"
-        >
-          Linked
-        </span>
-      )}
 
       {!blurredMenu && !reducedMotion && (
         <div
@@ -402,10 +368,7 @@ function TiltCraftCard({
             {tile.subtitle}
           </p>
         </div>
-        <span
-          style={{ color: isLinked ? tile.accent : '#A1A1AA' }}
-          className="shrink-0 font-mono text-[10px] uppercase tracking-wider opacity-85 transition-opacity group-hover:opacity-100"
-        >
+        <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA] opacity-85 transition-opacity group-hover:text-white group-hover:opacity-100">
           Explore
         </span>
       </div>
@@ -415,19 +378,10 @@ function TiltCraftCard({
 
 export function FreeTimeScene({ reducedMotion }: FreeTimeSceneProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [centers, setCenters] = useState<Record<string, Point>>({});
-  const [gridSize, setGridSize] = useState({ w: 0, h: 0 });
 
   const isDialogOpen = selectedId !== null;
-  const focusId = hoveredId ?? selectedId;
-  const linkedIds = getConnectedIds(focusId);
-  const activeEdges = getActiveEdges(focusId);
   const selectedTile = CRAFT_TILES.find((t) => t.id === selectedId) ?? null;
-  const selectedConnectedIds = getConnectedIds(selectedId);
 
   useEffect(() => {
     if (!isDialogOpen) return;
@@ -448,40 +402,6 @@ export function FreeTimeScene({ reducedMotion }: FreeTimeSceneProps) {
     };
   }, [isDialogOpen]);
 
-  const measureCenters = useCallback(() => {
-    const grid = gridRef.current;
-    if (!grid) return;
-    const gr = grid.getBoundingClientRect();
-    const next: Record<string, Point> = {};
-    for (const tile of CRAFT_TILES) {
-      const el = cardRefs.current[tile.id];
-      if (!el) continue;
-      const r = el.getBoundingClientRect();
-      next[tile.id] = {
-        x: r.left - gr.left + r.width * 0.5,
-        y: r.top - gr.top + r.height * 0.5,
-      };
-    }
-    setGridSize({ w: gr.width, h: gr.height });
-    setCenters(next);
-  }, []);
-
-  useLayoutEffect(() => {
-    measureCenters();
-  }, [measureCenters, selectedId]);
-
-  useEffect(() => {
-    const grid = gridRef.current;
-    if (!grid) return;
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measureCenters) : null;
-    ro?.observe(grid);
-    window.addEventListener('resize', measureCenters, { passive: true });
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener('resize', measureCenters);
-    };
-  }, [measureCenters]);
-
   return (
     <section
       aria-label="Desi Muchads Studio Disciplines and Executive Craft"
@@ -495,14 +415,14 @@ export function FreeTimeScene({ reducedMotion }: FreeTimeSceneProps) {
       <div className="relative z-10 mx-auto flex max-w-[980px] flex-col items-center">
         <div className="mx-auto max-w-[820px] text-center">
           <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#A78BFA]">
-            Connected Craft System
+            Studio Craft System
           </p>
           <h2 className="mt-3 text-3xl sm:text-5xl font-extrabold tracking-[-0.035em] leading-[1.08] text-white">
             Personal scale.{' '}
             <span className="text-[#C4B5FD]">Serious craft.</span>
           </h2>
           <p className="mx-auto mt-3 max-w-[54ch] text-sm sm:text-base text-[#A1A1AA]">
-            Click any discipline inside the box to read a clear explanation — click outside to return.
+            Click any discipline inside the box to read details and test an interactive tool — click outside to return.
           </p>
         </div>
 
@@ -512,189 +432,85 @@ export function FreeTimeScene({ reducedMotion }: FreeTimeSceneProps) {
           data-testid="craft-unified-box"
           className="relative mt-10 w-full overflow-hidden rounded-3xl border border-white/[0.12] bg-white/[0.03] p-4 shadow-[0_28px_80px_rgba(0,0,0,0.42)] backdrop-blur-xl sm:mt-12 sm:p-6"
         >
-          {/* Background 6-item constellation grid (stays inside the box & softly blurs when an item is clicked) */}
+          {/* Background 6-item grid (stays inside the box & softly blurs when an item is clicked) */}
           <div
-            ref={gridRef}
             className={`${
               isDialogOpen
                 ? 'pointer-events-none absolute inset-4 z-0 overflow-hidden sm:inset-6'
                 : 'relative z-10'
             }`}
           >
-            {!isDialogOpen && gridSize.w > 0 && (
-              <svg
-                aria-hidden="true"
-                data-testid="craft-constellation-svg"
-                viewBox={`0 0 ${gridSize.w} ${gridSize.h}`}
-                className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
-              >
-                <defs>
-                  <linearGradient id="craftLinkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#A78BFA" />
-                    <stop offset="50%" stopColor="#38BDF8" />
-                    <stop offset="100%" stopColor="#C084FC" />
-                  </linearGradient>
-                </defs>
-
-                {activeEdges.map(([fromId, toId], idx) => {
-                  const p1 = centers[fromId];
-                  const p2 = centers[toId];
-                  if (!p1 || !p2) return null;
-                  const mx = (p1.x + p2.x) * 0.5;
-                  const my = (p1.y + p2.y) * 0.5 - (idx % 2 === 0 ? 18 : -18);
-                  const d = `M ${p1.x} ${p1.y} Q ${mx} ${my} ${p2.x} ${p2.y}`;
-                  return (
-                    <g key={`${fromId}-${toId}`}>
-                      <path
-                        d={d}
-                        fill="none"
-                        stroke="url(#craftLinkGrad)"
-                        strokeWidth={hoveredId ? 5 : 2}
-                        strokeOpacity={hoveredId ? 0.2 : 0.08}
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d={d}
-                        fill="none"
-                        stroke="url(#craftLinkGrad)"
-                        strokeWidth={hoveredId ? 2 : 1}
-                        strokeOpacity={hoveredId ? 0.85 : 0.24}
-                        strokeDasharray={hoveredId ? '6 6' : '4 6'}
-                        strokeLinecap="round"
-                      >
-                        {!reducedMotion && hoveredId && (
-                          <animate
-                            attributeName="stroke-dashoffset"
-                            from="24"
-                            to="0"
-                            dur="1.4s"
-                            repeatCount="indefinite"
-                          />
-                        )}
-                      </path>
-                    </g>
-                  );
-                })}
-              </svg>
-            )}
-
             <div className="relative z-10 grid w-full grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
-              {CRAFT_TILES.map((tile) => {
-                const isSelected = tile.id === selectedId;
-                const isFocused = tile.id === focusId;
-                const isLinked = Boolean(focusId && linkedIds.includes(tile.id));
-                const dimmed = Boolean(hoveredId && !isDialogOpen && !isFocused && !isLinked);
-
-                return (
-                  <TiltCraftCard
-                    key={tile.id}
-                    tile={tile}
-                    selected={isSelected}
-                    isLinked={isLinked}
-                    dimmed={dimmed}
-                    blurredMenu={isDialogOpen}
-                    onSelect={() => setSelectedId(tile.id)}
-                    onHoverChange={(hovered) =>
-                      setHoveredId((prev) => (hovered ? tile.id : prev === tile.id ? null : prev))
-                    }
-                    reducedMotion={reducedMotion}
-                    registerRef={(el) => {
-                      cardRefs.current[tile.id] = el;
-                    }}
-                  />
-                );
-              })}
+              {CRAFT_TILES.map((tile) => (
+                <TiltCraftCard
+                  key={tile.id}
+                  tile={tile}
+                  selected={tile.id === selectedId}
+                  blurredMenu={isDialogOpen}
+                  onSelect={() => setSelectedId(tile.id)}
+                  reducedMotion={reducedMotion}
+                />
+              ))}
             </div>
           </div>
 
-          {/* Focused in-box detail layer over the softly blurred 6-item translucent menu */}
+          {/* Focused in-box detail layer with clear explanation (left) + live interactive mini-lab (right) */}
           {selectedTile && (
             <div
               data-testid="craft-detail-panel"
-              className="relative z-20 flex flex-col justify-between gap-6 rounded-2xl border border-white/[0.14] bg-[#09090B]/68 p-5 text-left shadow-[0_24px_64px_rgba(0,0,0,0.48)] backdrop-blur-xl sm:min-h-[380px] sm:p-8"
+              className="relative z-20 flex flex-col justify-between gap-6 rounded-2xl border border-white/[0.14] bg-[#09090B]/74 p-5 text-left shadow-[0_24px_64px_rgba(0,0,0,0.48)] backdrop-blur-xl sm:min-h-[410px] sm:p-7"
             >
-              {/* Top translucent 6-item quick menu so switching works smoothly without closing */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-                <div
-                  role="tablist"
-                  aria-label="Switch studio discipline"
-                  className="flex flex-wrap items-center gap-1.5"
-                >
-                  {CRAFT_TILES.map((item) => {
-                    const active = item.id === selectedTile.id;
-                    const linked = selectedConnectedIds.includes(item.id);
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setSelectedId(item.id)}
-                        style={{
-                          borderColor: active ? item.accent : linked ? `${item.accent}44` : undefined,
-                        }}
-                        className={`min-h-[34px] rounded-full border px-3 py-1 font-mono text-[11px] transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                          active
-                            ? 'bg-white/[0.14] text-white font-semibold'
-                            : linked
-                              ? 'bg-white/[0.05] text-[#E4E4E7] opacity-85 hover:opacity-100'
-                              : 'border-white/10 bg-white/[0.02] text-[#A1A1AA] opacity-60 hover:opacity-100 hover:text-white'
-                        }`}
-                      >
-                        {item.index} · {item.title}
-                      </button>
-                    );
-                  })}
+              {/* Compact dot + Left/Right arrow navigation bar */}
+              <UnifiedBoxNav
+                items={CRAFT_TILES.map((t) => ({ id: t.id, title: t.title, accent: t.accent }))}
+                activeId={selectedTile.id}
+                onSelect={(id) => setSelectedId(id)}
+                onClose={() => setSelectedId(null)}
+                closeLabel="Back to all six disciplines"
+              />
+
+              {/* 2-column split: left copy, right live interactive simulator */}
+              <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-7">
+                <div className="space-y-4 lg:col-span-6">
+                  <div>
+                    <p
+                      className="font-mono text-[11px] uppercase tracking-[0.08em]"
+                      style={{ color: selectedTile.accent }}
+                    >
+                      {selectedTile.index} · {selectedTile.tag}
+                    </p>
+                    <h3 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-white">
+                      {selectedTile.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-[#A1A1AA]">{selectedTile.subtitle}</p>
+                  </div>
+
+                  <div className="space-y-3 text-sm sm:text-[14.5px] leading-[1.7] text-[#E4E4E7]/90">
+                    {selectedTile.explanation.map((para) => (
+                      <p key={para}>{para}</p>
+                    ))}
+                  </div>
+
+                  <div className="pt-1">
+                    <a
+                      href={selectedTile.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.08] px-5 py-2 text-xs sm:text-sm font-medium text-white transition-colors hover:border-white/45 hover:bg-white/[0.14] whitespace-nowrap"
+                    >
+                      <span>{selectedTile.linkLabel}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
                 </div>
 
-                <button
-                  type="button"
-                  aria-label="Back to all six disciplines"
-                  onClick={() => setSelectedId(null)}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#D4D4D8] transition-colors hover:border-white/35 hover:text-white cursor-pointer"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-
-              {/* Main clear explanation of the clicked discipline */}
-              <div className="max-w-[68ch] space-y-4">
-                <div>
-                  <p
-                    className="font-mono text-[11px] uppercase tracking-[0.08em]"
-                    style={{ color: selectedTile.accent }}
-                  >
-                    {selectedTile.index} · {selectedTile.tag}
-                  </p>
-                  <h3 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-white">
-                    {selectedTile.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-[#A1A1AA]">{selectedTile.subtitle}</p>
+                <div className="lg:col-span-6">
+                  <CraftInteractiveLab
+                    id={selectedTile.id}
+                    accent={selectedTile.accent}
+                    reducedMotion={reducedMotion}
+                  />
                 </div>
-
-                <div className="space-y-3 text-sm sm:text-[15px] leading-[1.75] text-[#E4E4E7]/90">
-                  {selectedTile.explanation.map((para) => (
-                    <p key={para}>{para}</p>
-                  ))}
-                </div>
-              </div>
-
-              {/* Bottom row: how it connects + verified link */}
-              <div className="flex flex-col gap-4 border-t border-white/[0.09] pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-2.5 text-xs sm:text-sm text-[#A1A1AA]">
-                  <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-[#A78BFA]" aria-hidden="true" />
-                  <span>{selectedTile.connectionNote}</span>
-                </div>
-
-                <a
-                  href={selectedTile.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.08] px-5 py-2 text-xs sm:text-sm font-medium text-white transition-colors hover:border-white/45 hover:bg-white/[0.14] whitespace-nowrap"
-                >
-                  <span>{selectedTile.linkLabel}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
               </div>
             </div>
           )}

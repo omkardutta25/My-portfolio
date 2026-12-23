@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, PauseCircle, Sparkles } from 'lucide-react';
 import { COMPANY_CONFIG, EXECUTIVE_PROFILE, SOCIAL_LINKS } from '../data/portfolioData';
 
-export type ActiveView = 'home' | 'resume';
+export type ActiveView = 'home' | 'finance' | 'resume';
 
 interface HeaderProps {
   activeView: ActiveView;
@@ -11,6 +11,7 @@ interface HeaderProps {
   onToggleReducedMotion: () => void;
   onNavigateHome: () => void;
   onNavigateWork: () => void;
+  onNavigateFinance: () => void;
   onNavigateResume: () => void;
   onOpenContact: () => void;
 }
@@ -22,6 +23,7 @@ export function Header({
   onToggleReducedMotion,
   onNavigateHome,
   onNavigateWork,
+  onNavigateFinance,
   onNavigateResume,
   onOpenContact,
 }: HeaderProps) {
@@ -56,6 +58,7 @@ export function Header({
     let targetRatio = 0;
     let currentRatio = 0;
     let rafId: number | null = null;
+    let lastTime = 0;
 
     const getScrollRatio = () => {
       const maxScroll = Math.max(
@@ -66,28 +69,37 @@ export function Header({
     };
 
     const paint = (ratio: number) => {
+      const clamped = Math.min(1, Math.max(0, ratio));
       const bar = progressBarRef.current;
       const plane = progressPlaneRef.current;
       const track = progressTrackRef.current;
       if (bar) {
-        bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        const rightPct = (1 - clamped) * 100;
+        bar.style.clipPath = `inset(0 ${rightPct.toFixed(3)}% 0 0)`;
+        bar.style.opacity = clamped > 0.002 ? '1' : '0';
       }
       if (plane && track) {
-        const trackWidth = Math.max(20, track.clientWidth - 20);
-        const x = ratio * trackWidth;
+        const nozzleOffset = 14;
+        const maxTravel = Math.max(0, track.clientWidth - 46 + nozzleOffset);
+        const x = clamped * maxTravel - nozzleOffset;
         plane.style.transform = `translate3d(${x.toFixed(2)}px, -50%, 0)`;
       }
     };
 
-    const step = () => {
+    const step = (now: number) => {
+      const dt = lastTime ? Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)) : 0.016;
+      lastTime = now;
       const diff = targetRatio - currentRatio;
-      if (reducedMotion || Math.abs(diff) < 0.0006) {
+      if (reducedMotion || Math.abs(diff) < 0.0004) {
         currentRatio = targetRatio;
         paint(currentRatio);
         rafId = null;
+        lastTime = 0;
         return;
       }
-      currentRatio += diff * 0.16;
+      // Smooth, frame-rate-independent damping for silky fluid flight
+      const ease = 1 - Math.exp(-dt * 12);
+      currentRatio += diff * ease;
       paint(currentRatio);
       rafId = window.requestAnimationFrame(step);
     };
@@ -100,6 +112,7 @@ export function Header({
         return;
       }
       if (rafId === null) {
+        lastTime = 0;
         rafId = window.requestAnimationFrame(step);
       }
     };
@@ -127,6 +140,15 @@ export function Header({
       onClick: () => {
         setMenuOpen(false);
         onNavigateWork();
+      },
+    },
+    {
+      id: 'finance',
+      label: 'Finance',
+      active: activeView === 'finance',
+      onClick: () => {
+        setMenuOpen(false);
+        onNavigateFinance();
       },
     },
     {
@@ -296,47 +318,70 @@ export function Header({
           </div>
         </div>
 
-        {/* Hairline Scroll-Progress Track with Smooth Gliding Airplane */}
+        {/* Smooth Laminar Fighter Jet Afterburner Exhaust Trail */}
         <div
           ref={progressTrackRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-visible"
+          className="pointer-events-none absolute inset-x-0 bottom-[-2px] h-[6px] overflow-visible"
         >
-          <div className="h-full w-full overflow-hidden">
-            <div
-              ref={progressBarRef}
-              style={{ transform: 'scaleX(0)' }}
-              className={`h-full w-full origin-left will-change-transform ${
-                useLight
-                  ? 'bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#0284C7]'
-                  : 'bg-gradient-to-r from-[#38BDF8] via-[#A78BFA] to-[#C084FC]'
-              }`}
-            />
+          <div
+            ref={progressBarRef}
+            style={{ clipPath: 'inset(0 100% 0 0)', opacity: 0 }}
+            className="relative h-full w-full overflow-hidden will-change-[clip-path,opacity]"
+          >
+            {/* Outer warm atmospheric heat trail */}
+            <div className="jet-flame-outer absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-r-full" />
+            {/* Luminous white-gold plasma core */}
+            <div className="jet-flame-core absolute inset-x-0 top-1/2 h-[1.4px] -translate-y-1/2 rounded-r-full" />
+            {/* Flowing Mach shock diamond highlights */}
+            <div className="jet-flame-diamonds absolute left-0 top-1/2 h-[2.5px] -translate-y-1/2 opacity-85" />
           </div>
 
           <div
             ref={progressPlaneRef}
             data-testid="scroll-progress-airplane"
-            style={{ transform: 'translate3d(0px, -50%, 0)' }}
-            className="absolute left-0 top-1/2 flex h-5 w-5 items-center justify-center will-change-transform drop-shadow-[0_0_8px_rgba(167,139,250,0.75)]"
+            style={{ transform: 'translate3d(-14px, -50%, 0)' }}
+            className="absolute left-0 top-1/2 flex h-7 w-14 items-center justify-end will-change-transform"
           >
+            {/* Soft laminar heat haze exiting twin nozzles */}
+            <div className="jet-heat-haze pointer-events-none -mr-2.5 flex items-center">
+              <span className="h-[4px] w-6 rounded-l-full bg-gradient-to-r from-transparent via-[#F97316]/65 to-[#FDE68A]/90 blur-[1px]" />
+            </div>
             <svg
-              viewBox="0 0 24 24"
+              viewBox="0 0 48 24"
               fill="none"
-              className={`h-4 w-4 ${useLight ? 'text-[#4F46E5]' : 'text-[#E9D5FF]'}`}
+              className="h-6 w-11 drop-shadow-[0_0_8px_rgba(249,115,22,0.48)]"
             >
+              {/* Sculpted smooth afterburner exhaust cones */}
+              <g className="jet-nozzle-plume">
+                <path
+                  d="M2 10.6 Q10 9.1 17 8.8 L17 12.1 Q10 11.8 2 10.6 Z M2 13.4 Q10 12.2 17 11.9 L17 15.2 Q10 14.9 2 13.4 Z"
+                  fill="url(#jetFireOuter)"
+                />
+                {/* Steady incandescent inner core */}
+                <path
+                  d="M9 10.45 L17 9.65 L17 11.25 Z M9 13.55 L17 12.75 L17 14.35 Z"
+                  fill="#FFFBEB"
+                  fillOpacity="0.92"
+                />
+              </g>
+              {/* Supersonic delta-wing fighter jet silhouette facing right */}
               <path
-                d="M21 12L4 4.5l3.2 7.5L4 19.5 21 12Z"
-                fill="currentColor"
-                fillOpacity="0.92"
+                d="M45 12 L36.5 10.2 L27.5 9.4 L21.5 3 L19.2 3 L22.4 9.7 L18.2 9.9 L15.5 6.8 L14 6.8 L15.6 12 L14 17.2 L15.5 17.2 L18.2 14.1 L22.4 14.3 L19.2 21 L21.5 21 L27.5 14.6 L36.5 13.8 L45 12 Z"
+                fill={useLight ? '#18181B' : '#F4F4F5'}
               />
-              <path
-                d="M7.2 12H15"
-                stroke="#09090B"
-                strokeOpacity="0.45"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-              />
+              {/* Cockpit canopy glint */}
+              <ellipse cx="34.5" cy="12" rx="3.4" ry="1.15" fill="#38BDF8" fillOpacity="0.95" />
+              {/* Center spine detail */}
+              <line x1="19" y1="12" x2="40" y2="12" stroke="#09090B" strokeOpacity="0.38" strokeWidth="0.8" />
+              <defs>
+                <linearGradient id="jetFireOuter" x1="2" y1="12" x2="17" y2="12" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#A855F7" stopOpacity="0" />
+                  <stop offset="30%" stopColor="#F43F5E" stopOpacity="0.7" />
+                  <stop offset="68%" stopColor="#F97316" stopOpacity="0.96" />
+                  <stop offset="100%" stopColor="#FEF08A" stopOpacity="1" />
+                </linearGradient>
+              </defs>
             </svg>
           </div>
         </div>

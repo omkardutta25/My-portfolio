@@ -14,7 +14,9 @@ import { ActiveView, Header } from './components/Header';
 import { HeroScene } from './components/HeroScene';
 import { PixelScene } from './components/PixelScene';
 import { ResumeView } from './components/ResumeView';
+import { FinanceSuiteView } from './components/FinanceSuiteView';
 import { FestivalExperience } from './components/FestivalExperience';
+import { KeyboardNavigation } from './components/KeyboardNavigation';
 import { WorkSection } from './components/WorkSection';
 
 export default function App() {
@@ -67,6 +69,12 @@ export default function App() {
     }
   }, [activeView, reducedMotion]);
 
+  const handleNavigateFinance = useCallback(() => {
+    setActiveView('finance');
+    setIsLightSurface(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
   const handleNavigateResume = useCallback(() => {
     setActiveView('resume');
     setIsLightSurface(false);
@@ -92,6 +100,9 @@ export default function App() {
       {/* Front-page cursor-following hover sheen across white headings, white text, and buttons */}
       <GlobalHoverSheen reducedMotion={reducedMotion} />
 
+      {/* Site-wide directional keyboard navigation (ArrowDown / ArrowUp / Home / End) */}
+      <KeyboardNavigation reducedMotion={reducedMotion} disabled={contactOpen} />
+
       <div className="relative z-10">
         <a
           href="#main-content"
@@ -107,6 +118,7 @@ export default function App() {
           onToggleReducedMotion={handleToggleReducedMotion}
           onNavigateHome={handleNavigateHome}
           onNavigateWork={handleNavigateWork}
+          onNavigateFinance={handleNavigateFinance}
           onNavigateResume={handleNavigateResume}
           onOpenContact={() => setContactOpen(true)}
         />
@@ -115,9 +127,19 @@ export default function App() {
           <div id="main-content">
             <ResumeView onBackHome={handleNavigateHome} />
           </div>
+        ) : activeView === 'finance' ? (
+          <div id="main-content">
+            <FinanceSuiteView
+              onBackHome={handleNavigateHome}
+              onOpenContact={() => setContactOpen(true)}
+            />
+          </div>
         ) : (
           <main id="main-content" className="relative bg-transparent">
-            <HeroScene reducedMotion={reducedMotion} />
+            <HeroScene
+              reducedMotion={reducedMotion}
+              onNavigateFinance={handleNavigateFinance}
+            />
             <PixelScene reducedMotion={reducedMotion} />
             <AnimationScene reducedMotion={reducedMotion} />
             <BalloonPlaygroundScene reducedMotion={reducedMotion} />
@@ -130,6 +152,8 @@ export default function App() {
             <ContactCTAScene
               reducedMotion={reducedMotion}
               onOpenContact={() => setContactOpen(true)}
+              onNavigateFinance={handleNavigateFinance}
+              onNavigateResume={handleNavigateResume}
             />
             <WorkSection />
             {/* Dedicated non-overlapping festival section between Education/Leadership and social footer */}

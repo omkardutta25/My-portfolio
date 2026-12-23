@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { BarChart3, ShieldCheck, TrendingUp, Workflow, X } from 'lucide-react';
+import { BarChart3, ShieldCheck, TrendingUp, Workflow } from 'lucide-react';
+import { UnifiedBoxNav } from './UnifiedBoxNav';
 
 interface PixelSceneProps {
   reducedMotion: boolean;
@@ -189,39 +190,17 @@ export function PixelScene(_props: PixelSceneProps) {
               data-testid="margin-detail-panel"
               className="relative z-20 flex flex-col justify-between gap-5 rounded-2xl border border-white/[0.14] bg-[#09090B]/74 p-5 text-left shadow-[0_24px_64px_rgba(0,0,0,0.48)] backdrop-blur-xl sm:min-h-[300px] sm:p-7"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-                <div role="tablist" aria-label="Switch margin pillar" className="flex flex-wrap items-center gap-1.5">
-                  {MARGIN_ANCHORS.map((item) => {
-                    const active = item.id === activeItem.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setSelectedId(item.id)}
-                        style={{ borderColor: active ? item.accent : undefined }}
-                        className={`min-h-[32px] cursor-pointer whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[11px] transition-all duration-200 ${
-                          active
-                            ? 'bg-white/[0.14] font-semibold text-white'
-                            : 'border-white/10 bg-white/[0.02] text-[#A1A1AA] opacity-65 hover:text-white hover:opacity-100'
-                        }`}
-                      >
-                        {item.index} · {item.title}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  aria-label="Back to all four margin pillars"
-                  onClick={() => setSelectedId(null)}
-                  className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#D4D4D8] transition-colors hover:border-white/35 hover:text-white"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
+              <UnifiedBoxNav
+                items={MARGIN_ANCHORS.map((item) => ({
+                  id: item.id,
+                  title: item.title,
+                  accent: item.accent,
+                }))}
+                activeId={activeItem.id}
+                onSelect={setSelectedId}
+                onClose={() => setSelectedId(null)}
+                closeLabel="Back to all four margin pillars"
+              />
 
               <div className="max-w-[65ch] space-y-3.5">
                 <div>

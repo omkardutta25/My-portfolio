@@ -149,21 +149,26 @@ export function Footer() {
 
         {/* Studio Affiliation, Direct Contact & Quick Links */}
         <div className="mt-8 flex flex-col gap-5 border-t border-white/[0.06] pt-6 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <p className="text-sm font-medium text-white">
-              Part of {COMPANY_CONFIG.name}
+              Co-Founder of Desi Muchads
             </p>
             <p className="font-mono text-xs text-[#A1A1AA]">
               {COMPANY_CONFIG.locationLine}
             </p>
-            <p className="font-mono text-xs text-[#71717A]">
-              <a
-                href={`mailto:${EXECUTIVE_PROFILE.email}`}
-                className="hover:text-white transition-colors"
-              >
-                {EXECUTIVE_PROFILE.email}
-              </a>
-              {' · '}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-[#71717A]">
+              {EXECUTIVE_PROFILE.directEmails.map((mail, idx) => (
+                <span key={mail} className="inline-flex items-center gap-2.5">
+                  {idx > 0 && <span aria-hidden="true">·</span>}
+                  <a
+                    href={`mailto:${mail}`}
+                    className="hover:text-white transition-colors"
+                  >
+                    {mail}
+                  </a>
+                </span>
+              ))}
+              <span aria-hidden="true">·</span>
               <a
                 href={SOCIAL_LINKS.whatsappUrl}
                 target="_blank"
@@ -172,7 +177,7 @@ export function Footer() {
               >
                 {EXECUTIVE_PROFILE.phoneDisplay}
               </a>
-            </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#A1A1AA]">

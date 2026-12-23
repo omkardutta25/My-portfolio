@@ -80,6 +80,8 @@ export interface EducationEntry {
   period: string;
   score: string;
   note?: string;
+  focusAreas?: string[];
+  summary?: string;
 }
 
 export interface CertificationEntry {
@@ -136,6 +138,7 @@ export const EXECUTIVE_PROFILE = {
   shortTitle: 'Co-founder & CFO',
   company: COMPANY_CONFIG.name,
   email: COMPANY_CONFIG.email,
+  directEmails: ['omkardutta25@gmail.com', 'omkardesimuchads@gmail.com'],
   phoneDisplay: COMPANY_CONFIG.phoneDisplay,
   phoneRaw: COMPANY_CONFIG.phoneRaw,
   location: COMPANY_CONFIG.locationLine,
@@ -356,6 +359,9 @@ export const EDUCATION_LIST: EducationEntry[] = [
     period: '2023 – 2025',
     score: '',
     note: 'COSCA Club Head at MSRIM.',
+    summary:
+      'Postgraduate management specialization blending marketing strategy, business analytics, and data-driven decision making.',
+    focusAreas: ['Marketing Strategy', 'Business Analytics', 'Data Science', 'Consumer Insights', 'Live Industry Projects'],
   },
   {
     id: 'msrcasc-bca',
@@ -363,6 +369,9 @@ export const EDUCATION_LIST: EducationEntry[] = [
     degree: 'BCA — Computer Applications (Full Time)',
     period: '2017 – 2020',
     score: '',
+    summary:
+      'Undergraduate foundation in computer applications, structured problem solving, databases, and software systems.',
+    focusAreas: ['Computer Applications', 'Database Basics', 'SQL & Logic', 'Structured Problem Solving'],
   },
 ];
 
@@ -404,6 +413,14 @@ export const LEADERSHIP_AND_HONORS = [
     id: 'cosca',
     title: 'COSCA Club Head',
     organization: 'MS Ramaiah Institute of Management (MSRIM)',
+    period: 'MSRIM Campus Leadership',
+    summary:
+      'Served as Head of the COSCA Club at MSRIM, leading student coordination, communication, and team collaboration across club initiatives.',
+    highlights: [
+      'Led club coordination and planning across student-run events and collaborative sessions.',
+      'Managed team communication, role ownership, and clear timelines for campus activities.',
+      'Strengthened leadership, stakeholder alignment, and group decision-making alongside PGDM coursework.',
+    ],
   },
 ];
 

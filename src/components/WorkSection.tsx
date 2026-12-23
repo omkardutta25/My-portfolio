@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, X } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { UnifiedBoxNav } from './UnifiedBoxNav';
 import {
   CAPABILITY_PILLARS,
   COMPANY_CONFIG,
   EDUCATION_LIST,
   EXPERIENCE_TIMELINE,
-  ExperienceEntry,
   LEADERSHIP_AND_HONORS,
   STUDIO_DISCIPLINES,
   STUDIO_METRICS,
@@ -192,40 +192,17 @@ function DisciplinesUnifiedBox() {
           data-testid="disciplines-detail-panel"
           className="relative z-20 flex flex-col justify-between gap-5 rounded-2xl border border-white/[0.14] bg-[#09090B]/74 p-5 text-left shadow-[0_24px_64px_rgba(0,0,0,0.48)] backdrop-blur-xl sm:min-h-[300px] sm:p-7"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-            <div role="tablist" aria-label="Switch studio discipline" className="flex flex-wrap items-center gap-1.5">
-              {STUDIO_DISCIPLINES.map((item) => {
-                const active = item.id === activeDiscipline.id;
-                const itemAccent = DISCIPLINE_DETAILS[item.id]?.accent ?? '#A78BFA';
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setSelectedId(item.id)}
-                    style={{ borderColor: active ? itemAccent : undefined }}
-                    className={`min-h-[30px] cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] transition-all duration-200 ${
-                      active
-                        ? 'bg-white/[0.14] font-semibold text-white'
-                        : 'border-white/10 bg-white/[0.02] text-[#A1A1AA] opacity-65 hover:text-white hover:opacity-100'
-                    }`}
-                  >
-                    {item.index} · {item.title.split(' ')[0]}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              aria-label="Back to all studio disciplines"
-              onClick={() => setSelectedId(null)}
-              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#D4D4D8] transition-colors hover:border-white/35 hover:text-white"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
+          <UnifiedBoxNav
+            items={STUDIO_DISCIPLINES.map((item) => ({
+              id: item.id,
+              title: item.title,
+              accent: DISCIPLINE_DETAILS[item.id]?.accent ?? '#A78BFA',
+            }))}
+            activeId={activeDiscipline.id}
+            onSelect={setSelectedId}
+            onClose={() => setSelectedId(null)}
+            closeLabel="Back to all studio disciplines"
+          />
 
           <div className="max-w-[66ch] space-y-3">
             <div>
@@ -365,44 +342,17 @@ function CapabilitiesUnifiedBox() {
           data-testid="capabilities-detail-panel"
           className="relative z-20 flex flex-col justify-between gap-4 rounded-xl border border-white/[0.14] bg-[#09090B]/74 p-4 text-left shadow-[0_20px_48px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:min-h-[268px] sm:p-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.08] pb-3">
-            <div
-              role="tablist"
-              aria-label="Switch core capability"
-              className="flex flex-wrap items-center gap-1.5"
-            >
-              {CAPABILITY_PILLARS.map((item) => {
-                const active = item.id === activePillar.id;
-                const itemAccent = CAPABILITY_EXPLANATIONS[item.id]?.accent ?? '#A78BFA';
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setSelectedId(item.id)}
-                    style={{ borderColor: active ? itemAccent : undefined }}
-                    className={`min-h-[30px] cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] transition-all duration-200 ${
-                      active
-                        ? 'bg-white/[0.14] font-semibold text-white'
-                        : 'border-white/10 bg-white/[0.02] text-[#A1A1AA] opacity-65 hover:text-white hover:opacity-100'
-                    }`}
-                  >
-                    {item.index} · {item.title.split(' ')[0]}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              aria-label="Back to all skills"
-              onClick={() => setSelectedId(null)}
-              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-[#D4D4D8] transition-colors hover:border-white/35 hover:text-white"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
+          <UnifiedBoxNav
+            items={CAPABILITY_PILLARS.map((item) => ({
+              id: item.id,
+              title: item.title,
+              accent: CAPABILITY_EXPLANATIONS[item.id]?.accent ?? '#A78BFA',
+            }))}
+            activeId={activePillar.id}
+            onSelect={setSelectedId}
+            onClose={() => setSelectedId(null)}
+            closeLabel="Back to all skills"
+          />
 
           <div className="max-w-[60ch] space-y-2.5">
             <div>
@@ -439,77 +389,425 @@ function CapabilitiesUnifiedBox() {
   );
 }
 
-function ExperienceRow({ entry }: { entry: ExperienceEntry }) {
-  const [expanded, setExpanded] = useState(Boolean(entry.isCurrent));
+const EXP_ACCENTS: Record<string, string> = {
+  'desi-muchads': '#A78BFA',
+  'cloud-counselage': '#38BDF8',
+  'klay-barista': '#FB7185',
+  teleperformance: '#C084FC',
+};
+
+const EDU_ACCENTS: Record<string, string> = {
+  'msrim-pgdm': '#A78BFA',
+  'msrcasc-bca': '#38BDF8',
+};
+
+function ExperienceUnifiedBox() {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const isOpen = selectedId !== null;
+  const activeRole = EXPERIENCE_TIMELINE.find((e) => e.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      const box = boxRef.current;
+      if (box && e.target instanceof Node && !box.contains(e.target)) {
+        setSelectedId(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedId(null);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
 
   return (
-    <article className="border-b border-white/[0.08] py-7 first:border-t sm:py-8">
-      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
-        <div className="min-w-0">
-          <h3 className="text-lg font-bold tracking-[-0.02em] text-white sm:text-xl">
-            {entry.organization}
-          </h3>
-          <p className="mt-1 text-sm font-medium text-[#D4D4D8]">
-            {entry.role}
-          </p>
-        </div>
-        <div className="flex flex-col sm:items-end gap-0.5 shrink-0">
-          <span className="font-mono text-xs tabular-nums text-[#E4E4E7]">
-            {entry.period}
-          </span>
-          <span className="font-mono text-[11px] text-[#71717A]">
-            {entry.entityTag}
-          </span>
+    <div
+      ref={boxRef}
+      data-testid="experience-unified-box"
+      className="relative mt-9 w-full overflow-hidden rounded-3xl border border-white/[0.12] bg-white/[0.03] p-4 shadow-[0_28px_80px_rgba(0,0,0,0.42)] backdrop-blur-xl sm:p-6"
+    >
+      <div
+        className={`${
+          isOpen
+            ? 'pointer-events-none absolute inset-4 z-0 overflow-hidden sm:inset-6'
+            : 'relative z-10'
+        }`}
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+          {EXPERIENCE_TIMELINE.map((entry, idx) => {
+            const accent = EXP_ACCENTS[entry.id] ?? '#A78BFA';
+            return (
+              <button
+                key={entry.id}
+                type="button"
+                tabIndex={isOpen ? -1 : 0}
+                aria-hidden={isOpen || undefined}
+                aria-pressed={selectedId === entry.id}
+                data-no-sheen="true"
+                data-experience-card={entry.id}
+                data-blurred={isOpen ? 'true' : 'false'}
+                onClick={() => setSelectedId(entry.id)}
+                className={`group flex min-h-[168px] flex-col justify-between rounded-2xl border p-5 text-left transition-all duration-300 ${
+                  isOpen
+                    ? 'pointer-events-none scale-[0.98] border-white/[0.06] bg-white/[0.02] opacity-25 blur-[4px]'
+                    : 'cursor-pointer border-white/[0.09] bg-white/[0.025] hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.05] hover:shadow-[0_14px_32px_rgba(0,0,0,0.28)] active:-translate-y-1'
+                }`}
+              >
+                <div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-mono text-[11px] tabular-nums" style={{ color: accent }}>
+                      {String(idx + 1).padStart(2, '0')} · {entry.isCurrent ? 'CURRENT' : entry.period}
+                    </span>
+                    <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.06em] text-[#71717A] transition-colors group-hover:text-white">
+                      Details
+                    </span>
+                  </div>
+                  <h3 className="mt-2.5 text-base font-bold tracking-[-0.015em] text-white sm:text-lg">
+                    {entry.organization}
+                  </h3>
+                  <p className="mt-1 text-xs font-medium text-[#D4D4D8] sm:text-sm">
+                    {entry.role}
+                  </p>
+                  <p className="mt-2 line-clamp-2 text-xs leading-[1.6] text-[#A1A1AA] transition-colors group-hover:text-[#D4D4D8]">
+                    {entry.summary}
+                  </p>
+                </div>
+
+                <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-white/[0.07] pt-3">
+                  <span className="truncate font-mono text-[10px] text-[#71717A]">
+                    {entry.entityTag}
+                  </span>
+                  <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.06em]" style={{ color: accent }}>
+                    Open role
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <p className="mt-3 max-w-[65ch] text-[15px] leading-[1.65] text-[#A1A1AA] sm:text-base">
-        {entry.summary}
-      </p>
-
-      <div className="mt-4">
-        <button
-          type="button"
-          onClick={() => setExpanded((prev) => !prev)}
-          aria-expanded={expanded}
-          aria-controls={`exp-details-${entry.id}`}
-          className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium text-[#38BDF8] transition-colors hover:text-white cursor-pointer"
+      {activeRole && (
+        <div
+          data-testid="experience-detail-panel"
+          className="relative z-20 flex flex-col justify-between gap-5 rounded-2xl border border-white/[0.14] bg-[#09090B]/76 p-5 text-left shadow-[0_24px_64px_rgba(0,0,0,0.48)] backdrop-blur-xl sm:min-h-[340px] sm:p-7"
         >
-          <span>{expanded ? 'Hide details' : 'View key highlights'}</span>
-          <ChevronDown
-            className={`h-3.5 w-3.5 transition-transform duration-200 ${
-              expanded ? 'rotate-180' : 'rotate-0'
-            }`}
-            aria-hidden="true"
+          <UnifiedBoxNav
+            items={EXPERIENCE_TIMELINE.map((item) => ({
+              id: item.id,
+              title: item.organization,
+              accent: EXP_ACCENTS[item.id] ?? '#A78BFA',
+            }))}
+            activeId={activeRole.id}
+            onSelect={setSelectedId}
+            onClose={() => setSelectedId(null)}
+            closeLabel="Back to all roles"
           />
-        </button>
-      </div>
 
-      {expanded && (
-        <div id={`exp-details-${entry.id}`} className="mt-3 space-y-3 pt-1">
-          <ul className="space-y-2 text-sm leading-[1.6] text-[#D4D4D8]">
-            {entry.highlights.map((item) => (
-              <li key={item} className="flex gap-2.5">
-                <span aria-hidden="true" className="text-[#A78BFA] shrink-0">
-                  —
-                </span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-4">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+              <div>
+                <p
+                  className="font-mono text-[11px] uppercase tracking-[0.08em]"
+                  style={{ color: EXP_ACCENTS[activeRole.id] ?? '#A78BFA' }}
+                >
+                  {activeRole.entityTag}
+                </p>
+                <h3 className="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-white sm:text-3xl">
+                  {activeRole.organization}
+                </h3>
+                <p className="mt-1 text-sm font-medium text-[#D4D4D8]">{activeRole.role}</p>
+              </div>
+              <div className="flex flex-col gap-0.5 sm:items-end shrink-0">
+                <span className="font-mono text-xs tabular-nums text-white">{activeRole.period}</span>
+                <span className="font-mono text-[11px] text-[#71717A]">{activeRole.location}</span>
+              </div>
+            </div>
 
-          {entry.skills && entry.skills.length > 0 && (
-            <p className="font-mono text-[11px] text-[#A1A1AA]">
-              {entry.skills.join(' · ')}
+            <p className="max-w-[66ch] text-sm leading-[1.7] text-[#E4E4E7]/90 sm:text-[15px]">
+              {activeRole.summary}
             </p>
-          )}
 
-          <p className="font-mono text-[11px] text-[#71717A]">
-            {entry.sourceNote}
-          </p>
+            <ul className="space-y-2 text-sm leading-[1.65] text-[#D4D4D8]">
+              {activeRole.highlights.map((item) => (
+                <li key={item} className="flex gap-2.5">
+                  <span aria-hidden="true" style={{ color: EXP_ACCENTS[activeRole.id] ?? '#A78BFA' }} className="shrink-0">
+                    —
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-col gap-2 border-t border-white/[0.08] pt-4 sm:flex-row sm:items-center sm:justify-between">
+            {activeRole.skills && activeRole.skills.length > 0 && (
+              <p className="font-mono text-[11px] text-[#C4B5FD]">
+                {activeRole.skills.join(' · ')}
+              </p>
+            )}
+            <p className="font-mono text-[10.5px] text-[#71717A]">{activeRole.sourceNote}</p>
+          </div>
         </div>
       )}
-    </article>
+    </div>
+  );
+}
+
+function EducationUnifiedBox() {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const isOpen = selectedId !== null;
+  const activeEdu = EDUCATION_LIST.find((e) => e.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      const box = boxRef.current;
+      if (box && e.target instanceof Node && !box.contains(e.target)) {
+        setSelectedId(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedId(null);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  return (
+    <div
+      ref={boxRef}
+      data-testid="education-unified-box"
+      className="relative mt-7 w-full overflow-hidden rounded-3xl border border-white/[0.12] bg-white/[0.03] p-4 shadow-[0_24px_64px_rgba(0,0,0,0.4)] backdrop-blur-xl sm:p-5"
+    >
+      <div
+        className={`${
+          isOpen
+            ? 'pointer-events-none absolute inset-4 z-0 overflow-hidden sm:inset-5'
+            : 'relative z-10'
+        }`}
+      >
+        <div className="grid grid-cols-1 gap-3">
+          {EDUCATION_LIST.map((edu, idx) => {
+            const accent = EDU_ACCENTS[edu.id] ?? '#A78BFA';
+            return (
+              <button
+                key={edu.id}
+                type="button"
+                tabIndex={isOpen ? -1 : 0}
+                aria-hidden={isOpen || undefined}
+                aria-pressed={selectedId === edu.id}
+                data-no-sheen="true"
+                data-education-card={edu.id}
+                data-blurred={isOpen ? 'true' : 'false'}
+                onClick={() => setSelectedId(edu.id)}
+                className={`group flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-300 sm:p-5 ${
+                  isOpen
+                    ? 'pointer-events-none scale-[0.98] border-white/[0.06] bg-white/[0.02] opacity-25 blur-[4px]'
+                    : 'cursor-pointer border-white/[0.09] bg-white/[0.025] hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.05] hover:shadow-[0_12px_28px_rgba(0,0,0,0.28)] active:-translate-y-1'
+                }`}
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-[10.5px] tabular-nums" style={{ color: accent }}>
+                    {String(idx + 1).padStart(2, '0')} · {edu.period}
+                  </span>
+                  <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.06em] text-[#71717A] transition-colors group-hover:text-white">
+                    Details
+                  </span>
+                </div>
+                <h3 className="mt-2 text-[15px] font-bold tracking-[-0.015em] text-white sm:text-base">
+                  {edu.institution}
+                </h3>
+                <p className="mt-1 text-xs text-[#D4D4D8] sm:text-sm">{edu.degree}</p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {activeEdu && (
+        <div
+          data-testid="education-detail-panel"
+          className="relative z-20 flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.14] bg-[#09090B]/76 p-4 text-left shadow-[0_22px_56px_rgba(0,0,0,0.48)] backdrop-blur-xl sm:min-h-[250px] sm:p-6"
+        >
+          <UnifiedBoxNav
+            items={EDUCATION_LIST.map((item) => ({
+              id: item.id,
+              title: item.id === 'msrim-pgdm' ? 'PGDM · MSRIM' : 'BCA · MSRCASC',
+              accent: EDU_ACCENTS[item.id] ?? '#A78BFA',
+            }))}
+            activeId={activeEdu.id}
+            onSelect={setSelectedId}
+            onClose={() => setSelectedId(null)}
+            closeLabel="Back to education"
+          />
+
+          <div className="space-y-2.5">
+            <p
+              className="font-mono text-[10.5px] uppercase tracking-[0.08em]"
+              style={{ color: EDU_ACCENTS[activeEdu.id] ?? '#A78BFA' }}
+            >
+              {activeEdu.period}
+            </p>
+            <h3 className="text-xl font-bold tracking-[-0.02em] text-white sm:text-2xl">
+              {activeEdu.institution}
+            </h3>
+            <p className="text-sm font-medium text-[#D4D4D8]">{activeEdu.degree}</p>
+            {activeEdu.summary && (
+              <p className="text-sm leading-[1.68] text-[#E4E4E7]/90">{activeEdu.summary}</p>
+            )}
+          </div>
+
+          <div className="space-y-1.5 border-t border-white/[0.08] pt-3">
+            {activeEdu.focusAreas && activeEdu.focusAreas.length > 0 && (
+              <p className="font-mono text-[11px] text-[#C4B5FD]">
+                {activeEdu.focusAreas.join(' · ')}
+              </p>
+            )}
+            {activeEdu.note && (
+              <p className="font-mono text-[10.5px] text-[#A1A1AA]">{activeEdu.note}</p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LeadershipUnifiedBox() {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const isOpen = selectedId !== null;
+  const activeItem = LEADERSHIP_AND_HONORS.find((l) => l.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      const box = boxRef.current;
+      if (box && e.target instanceof Node && !box.contains(e.target)) {
+        setSelectedId(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedId(null);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  return (
+    <div
+      ref={boxRef}
+      data-testid="leadership-unified-box"
+      className="relative mt-7 w-full overflow-hidden rounded-3xl border border-white/[0.12] bg-white/[0.03] p-4 shadow-[0_24px_64px_rgba(0,0,0,0.4)] backdrop-blur-xl sm:p-5"
+    >
+      <div
+        className={`${
+          isOpen
+            ? 'pointer-events-none absolute inset-4 z-0 overflow-hidden sm:inset-5'
+            : 'relative z-10'
+        }`}
+      >
+        <div className="grid grid-cols-1 gap-3">
+          {LEADERSHIP_AND_HONORS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              tabIndex={isOpen ? -1 : 0}
+              aria-hidden={isOpen || undefined}
+              aria-pressed={selectedId === item.id}
+              data-no-sheen="true"
+              data-leadership-card={item.id}
+              data-blurred={isOpen ? 'true' : 'false'}
+              onClick={() => setSelectedId(item.id)}
+              className={`group flex min-h-[168px] flex-col justify-between rounded-2xl border p-5 text-left transition-all duration-300 ${
+                isOpen
+                  ? 'pointer-events-none scale-[0.98] border-white/[0.06] bg-white/[0.02] opacity-25 blur-[4px]'
+                  : 'cursor-pointer border-white/[0.09] bg-white/[0.025] hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.05] hover:shadow-[0_12px_28px_rgba(0,0,0,0.28)] active:-translate-y-1'
+              }`}
+            >
+              <div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#A78BFA]">
+                    01 · {item.period}
+                  </span>
+                  <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.06em] text-[#71717A] transition-colors group-hover:text-white">
+                    Details
+                  </span>
+                </div>
+                <h3 className="mt-2.5 text-lg font-bold tracking-[-0.02em] text-white">
+                  {item.title}
+                </h3>
+                <p className="mt-1 text-sm text-[#D4D4D8]">{item.organization}</p>
+                <p className="mt-2.5 text-xs leading-[1.65] text-[#A1A1AA] transition-colors group-hover:text-[#D4D4D8] sm:text-sm">
+                  {item.summary}
+                </p>
+              </div>
+              <span className="mt-4 font-mono text-[10px] uppercase tracking-[0.06em] text-[#C4B5FD]">
+                Open leadership details
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {activeItem && (
+        <div
+          data-testid="leadership-detail-panel"
+          className="relative z-20 flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.14] bg-[#09090B]/76 p-4 text-left shadow-[0_22px_56px_rgba(0,0,0,0.48)] backdrop-blur-xl sm:min-h-[250px] sm:p-6"
+        >
+          <UnifiedBoxNav
+            items={LEADERSHIP_AND_HONORS.map((item) => ({
+              id: item.id,
+              title: item.title,
+              accent: '#A78BFA',
+            }))}
+            activeId={activeItem.id}
+            onSelect={setSelectedId}
+            onClose={() => setSelectedId(null)}
+            closeLabel="Back to leadership"
+          />
+
+          <div className="space-y-3">
+            <div>
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#A78BFA]">
+                {activeItem.period}
+              </p>
+              <h3 className="mt-1 text-xl font-bold tracking-[-0.02em] text-white sm:text-2xl">
+                {activeItem.title}
+              </h3>
+              <p className="mt-0.5 text-sm font-medium text-[#D4D4D8]">{activeItem.organization}</p>
+            </div>
+
+            <p className="text-sm leading-[1.68] text-[#E4E4E7]/90">{activeItem.summary}</p>
+
+            <ul className="space-y-1.5 text-sm leading-[1.6] text-[#D4D4D8]">
+              {activeItem.highlights.map((item) => (
+                <li key={item} className="flex gap-2.5">
+                  <span aria-hidden="true" className="shrink-0 text-[#A78BFA]">—</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -617,7 +915,7 @@ export function WorkSection() {
           <CapabilitiesUnifiedBox />
         </div>
 
-        {/* 4. Consolidated Experience Timeline */}
+        {/* 4. Consolidated Experience — Unified frosted box with role detail dialog */}
         <div aria-labelledby="timeline-heading">
           <div className="max-w-[64ch]">
             <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#A1A1AA]">
@@ -626,17 +924,16 @@ export function WorkSection() {
             <h2 id="timeline-heading" className="section-headline mt-3 text-white">
               Experience &amp; roles
             </h2>
+            <p className="mt-3 text-base leading-[1.65] text-[#A1A1AA]">
+              Click any role inside the box to view full highlights — click outside to return.
+            </p>
           </div>
 
-          <div className="mt-10">
-            {EXPERIENCE_TIMELINE.map((entry) => (
-              <ExperienceRow key={entry.id} entry={entry} />
-            ))}
-          </div>
+          <ExperienceUnifiedBox />
         </div>
 
-        {/* 5. Education & Campus Leadership (PGDM & BCA without marks + COSCA Club Head at MSRIM) */}
-        <div aria-labelledby="education-heading" className="grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-14">
+        {/* 5. Education & Campus Leadership — Unified frosted boxes with detail dialogs */}
+        <div aria-labelledby="education-heading" className="grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-10">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#A1A1AA]">
               Academic Background
@@ -644,22 +941,11 @@ export function WorkSection() {
             <h2 id="education-heading" className="section-headline mt-3 text-white">
               Education
             </h2>
+            <p className="mt-2.5 text-sm leading-[1.6] text-[#A1A1AA]">
+              Select a degree inside the box for specialization details.
+            </p>
 
-            <div className="mt-8 border-t border-white/[0.08]">
-              {EDUCATION_LIST.map((edu) => (
-                <div key={edu.id} className="border-b border-white/[0.08] py-5">
-                  <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
-                    <h3 className="text-[15px] font-bold tracking-[-0.015em] text-white sm:text-base">
-                      {edu.institution}
-                    </h3>
-                    <span className="font-mono text-xs tabular-nums text-[#71717A] shrink-0">
-                      {edu.period}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-sm text-[#D4D4D8]">{edu.degree}</p>
-                </div>
-              ))}
-            </div>
+            <EducationUnifiedBox />
           </div>
 
           <div>
@@ -669,21 +955,11 @@ export function WorkSection() {
             <h2 className="section-headline mt-3 text-white">
               Leadership
             </h2>
+            <p className="mt-2.5 text-sm leading-[1.6] text-[#A1A1AA]">
+              Select the role below to read leadership highlights.
+            </p>
 
-            <div className="mt-8 border-t border-white/[0.08]">
-              {LEADERSHIP_AND_HONORS.map((item) => (
-                <div key={item.id} className="border-b border-white/[0.08] py-5">
-                  <h3 className="text-[15px] font-bold tracking-[-0.015em] text-white sm:text-base">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-[#D4D4D8]">{item.organization}</p>
-                  <p className="mt-2 max-w-[46ch] text-sm leading-[1.6] text-[#A1A1AA]">
-                    Served as Head of the COSCA Club at MSRIM, leading student coordination,
-                    communication, and team collaboration across club initiatives.
-                  </p>
-                </div>
-              ))}
-            </div>
+            <LeadershipUnifiedBox />
           </div>
         </div>
       </div>

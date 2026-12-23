@@ -252,11 +252,98 @@ export function moveMacWindow(
   xPct: number,
   yPct: number
 ): Record<MacAppId, MacWindowState> {
-  const clampedX = Math.max(0, Math.min(34, xPct));
-  const clampedY = Math.max(0, Math.min(26, yPct));
+  const win = windows[id];
+  const widthPct = win.widthPct ?? (id === 'audit' || id === 'finance' || id === 'resume' ? 77 : 62);
+  const heightPct = win.heightPct ?? (id === 'finance' || id === 'resume' ? 86 : 74);
+  const maxX = Math.max(0, 100 - widthPct);
+  const maxY = Math.max(0, 100 - heightPct);
+  const clampedX = Math.max(0, Math.min(maxX, xPct));
+  const clampedY = Math.max(0, Math.min(maxY, yPct));
   return {
     ...windows,
-    [id]: { ...windows[id], x: clampedX, y: clampedY, widthPct: undefined, heightPct: undefined },
+    [id]: { ...win, x: clampedX, y: clampedY },
+  };
+}
+
+export type ResizeEdge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+
+export interface WindowRect {
+  x: number;
+  y: number;
+  widthPct: number;
+  heightPct: number;
+}
+
+export function clampWindowRect(
+  rect: WindowRect,
+  minWidthPct = 34,
+  minHeightPct = 36
+): WindowRect {
+  const widthPct = Math.max(minWidthPct, Math.min(100, rect.widthPct));
+  const heightPct = Math.max(minHeightPct, Math.min(100, rect.heightPct));
+  const x = Math.max(0, Math.min(100 - widthPct, rect.x));
+  const y = Math.max(0, Math.min(100 - heightPct, rect.y));
+  return {
+    x: Number(x.toFixed(2)),
+    y: Number(y.toFixed(2)),
+    widthPct: Number(widthPct.toFixed(2)),
+    heightPct: Number(heightPct.toFixed(2)),
+  };
+}
+
+export function computeResizedRect(
+  origin: WindowRect,
+  edge: ResizeEdge,
+  deltaXPct: number,
+  deltaYPct: number,
+  minWidthPct = 34,
+  minHeightPct = 36
+): WindowRect {
+  let { x, y, widthPct, heightPct } = origin;
+  const right = origin.x + origin.widthPct;
+  const bottom = origin.y + origin.heightPct;
+
+  if (edge.includes('e')) {
+    widthPct = Math.max(minWidthPct, Math.min(100 - origin.x, origin.widthPct + deltaXPct));
+  }
+  if (edge.includes('s')) {
+    heightPct = Math.max(minHeightPct, Math.min(100 - origin.y, origin.heightPct + deltaYPct));
+  }
+  if (edge.includes('w')) {
+    const nextX = Math.max(0, Math.min(right - minWidthPct, origin.x + deltaXPct));
+    x = nextX;
+    widthPct = right - nextX;
+  }
+  if (edge.includes('n')) {
+    const nextY = Math.max(0, Math.min(bottom - minHeightPct, origin.y + deltaYPct));
+    y = nextY;
+    heightPct = bottom - nextY;
+  }
+
+  return clampWindowRect({ x, y, widthPct, heightPct }, minWidthPct, minHeightPct);
+}
+
+export function resizeMacWindow(
+  windows: Record<MacAppId, MacWindowState>,
+  id: MacAppId,
+  origin: WindowRect,
+  edge: ResizeEdge,
+  deltaXPct: number,
+  deltaYPct: number
+): Record<MacAppId, MacWindowState> {
+  const nextRect = computeResizedRect(origin, edge, deltaXPct, deltaYPct, 34, 36);
+  return {
+    ...windows,
+    [id]: {
+      ...windows[id],
+      open: true,
+      minimized: false,
+      maximized: false,
+      x: nextRect.x,
+      y: nextRect.y,
+      widthPct: nextRect.widthPct,
+      heightPct: nextRect.heightPct,
+    },
   };
 }
 

@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import {
   Calculator,
   Calendar as CalendarIcon,
@@ -7,14 +8,36 @@ import {
   LineChart,
   Mail,
   Settings,
-  Sparkles,
   StickyNote,
   Terminal,
 } from 'lucide-react';
 import { MacAppId } from '../utils/macOsState';
 
-export const MAC_APP_ICONS: Record<MacAppId, typeof Sparkles> = {
-  audit: Sparkles,
+export type MacAppIconComponent = ComponentType<{
+  className?: string;
+  'aria-hidden'?: boolean | 'true' | 'false';
+}>;
+
+export function DesiMuchadsLogoIcon({
+  className = 'h-5 w-5',
+  'aria-hidden': ariaHidden = true,
+}: {
+  className?: string;
+  'aria-hidden'?: boolean | 'true' | 'false';
+}) {
+  return (
+    <img
+      src="/assets/aistudio/logo_no_bg_46299b13.png"
+      alt=""
+      aria-hidden={ariaHidden}
+      draggable={false}
+      className={`${className} pointer-events-none select-none object-contain scale-[1.9] brightness-110 contrast-115 drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.65)]`}
+    />
+  );
+}
+
+export const MAC_APP_ICONS: Record<MacAppId, MacAppIconComponent> = {
+  audit: DesiMuchadsLogoIcon,
   finance: LineChart,
   resume: FileText,
   calc: Calculator,
@@ -28,7 +51,7 @@ export const MAC_APP_ICONS: Record<MacAppId, typeof Sparkles> = {
 };
 
 export const MAC_APP_ICON_COLORS: Record<MacAppId, string> = {
-  audit: 'from-[#A78BFA] to-[#6D28D9]',
+  audit: 'from-[#4C1D95] via-[#2E1065] to-[#111018]',
   finance: 'from-[#38BDF8] to-[#7C3AED]',
   resume: 'from-[#C084FC] to-[#9333EA]',
   calc: 'from-[#38BDF8] to-[#0284C7]',

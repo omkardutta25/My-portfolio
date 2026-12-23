@@ -581,6 +581,27 @@ html.custom-cursor-active * {
   display: none;
 }
 
+/* Visible sleek translucent scrollbar for OS notification panels, app grids & windows */
+.os-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(167, 139, 250, 0.55) rgba(255, 255, 255, 0.06);
+}
+.os-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.os-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 9999px;
+}
+.os-scroll::-webkit-scrollbar-thumb {
+  background: rgba(167, 139, 250, 0.55);
+  border-radius: 9999px;
+}
+.os-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.78);
+}
+
 /* Authentic macOS Genie-style window minimize, restore, and close */
 @keyframes macWindowMinimize {
   0% {
@@ -681,6 +702,176 @@ html.custom-cursor-active * {
 
 .ios-sheet-enter {
   animation: iosSheetEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Lock Screen & True Biometric Unlock Choreography (pure GPU transform + opacity for 60fps across all viewports) */
+@keyframes lockScreenEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(1.025);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes lockScreenCurtainUp {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -104%, 0) scale(0.96);
+  }
+}
+
+@keyframes lockAmbientDrift {
+  0%, 100% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) scale(1.12);
+    opacity: 0.95;
+  }
+}
+
+@keyframes faceIdSweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes touchIdPulse {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+}
+
+@keyframes shackleLift {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  100% {
+    transform: translateY(-3px) rotate(-26deg);
+  }
+}
+
+@keyframes iconBloomIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes missionControlEnter {
+  0% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes macWindowOpen {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.lock-screen-enter {
+  animation: lockScreenEnter 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lock-screen-exit {
+  pointer-events: none;
+  animation: lockScreenCurtainUp 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lock-ambient-orb {
+  animation: lockAmbientDrift 9s ease-in-out infinite;
+}
+
+.faceid-sweep-line {
+  animation: faceIdSweep 0.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.touchid-pulse-ring {
+  animation: touchIdPulse 0.72s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.shackle-open {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: shackleLift 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.icon-bloom-in {
+  animation: iconBloomIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mission-control-enter {
+  animation: missionControlEnter 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mac-window-open {
+  animation: macWindowOpen 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mac-dock-icon {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+
+.mac-dock-icon:hover {
+  transform: translateY(-6px) scale(1.18);
+  z-index: 10;
+}
+
+.mac-dock-icon:hover + .mac-dock-icon,
+.mac-dock-icon:has(+ .mac-dock-icon:hover) {
+  transform: translateY(-2.5px) scale(1.07);
+}
+
+[data-reduced-motion="true"] .lock-screen-enter,
+[data-reduced-motion="true"] .lock-screen-exit,
+[data-reduced-motion="true"] .lock-ambient-orb,
+[data-reduced-motion="true"] .faceid-sweep-line,
+[data-reduced-motion="true"] .touchid-pulse-ring,
+[data-reduced-motion="true"] .shackle-open,
+[data-reduced-motion="true"] .icon-bloom-in,
+[data-reduced-motion="true"] .mission-control-enter,
+[data-reduced-motion="true"] .mac-window-open {
+  animation: none !important;
+  transition: none !important;
 }
 
 /* Reduced motion CSS fallback */

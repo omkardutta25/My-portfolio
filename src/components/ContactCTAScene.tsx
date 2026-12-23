@@ -5,11 +5,14 @@ import {
   Bell,
   Command,
   LayoutGrid,
+  Layers,
   Lock,
   Maximize2,
   Minimize2,
   Minus,
   Moon,
+  Pause,
+  Play,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -17,6 +20,7 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
+import { DeviceLockScreen } from './DeviceLockScreen';
 import { rafLoop } from '../utils/rafLoop';
 import { detectActiveFestival } from '../utils/festivals';
 import {
@@ -38,9 +42,12 @@ import {
   minimizeMacApp,
   moveMacWindow,
   openMacApp,
+  ResizeEdge,
+  resizeMacWindow,
   restoreAllMacApps,
   tileMacWindow,
   toggleMaximizeMacApp,
+  WindowRect,
 } from '../utils/macOsState';
 import {
   AuditModeId,
@@ -166,6 +173,14 @@ export function ContactCTAScene({
     originX: number;
     originY: number;
   } | null>(null);
+  const resizeRef = useRef<{
+    id: MacAppId;
+    edge: ResizeEdge;
+    startX: number;
+    startY: number;
+    origin: WindowRect;
+  } | null>(null);
+  const [resizingId, setResizingId] = useState<MacAppId | null>(null);
 
   const [windows, setWindows] = useState<Record<MacAppId, MacWindowState>>(
     () => createInitialMacWindows()
@@ -201,7 +216,23 @@ export function ContactCTAScene({
   );
   const [draggedIconId, setDraggedIconId] = useState<MacAppId | null>(null);
   const [dragOverIconId, setDragOverIconId] = useState<MacAppId | null>(null);
+  const [missionControlOpen, setMissionControlOpen] = useState(false);
+  const [unlockBloomKey, setUnlockBloomKey] = useState(0);
+  const [focusTimerSec, setFocusTimerSec] = useState(1500);
+  const [focusTimerRunning, setFocusTimerRunning] = useState(false);
   const battery = useDeviceBattery();
+
+  const cycleWallpaper = () => {
+    const ids = Object.keys(MAC_WALLPAPERS) as MacWallpaperId[];
+    const idx = ids.indexOf(wallpaper);
+    setWallpaper(ids[(idx + 1) % ids.length]);
+  };
+
+  const formatTimer = (sec: number) => {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
 
   const accentHex = MAC_ACCENTS[accentId].hex;
   const activeAppId = getActiveAppId(windows);
@@ -248,6 +279,33 @@ export function ContactCTAScene({
     }, 30000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!focusTimerRunning) return;
+    const t = window.setInterval(() => {
+      setFocusTimerSec((prev) => {
+        if (prev <= 1) {
+          setFocusTimerRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [focusTimerRunning]);
+
+  useEffect(() => {
+    if (!notifOpen && !controlOpen && !macMenuOpen && !windowMenuOpen && !wifiMenuOpen && !batteryMenuOpen && !missionControlOpen) {
+      return;
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeMenus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [notifOpen, controlOpen, macMenuOpen, windowMenuOpen, wifiMenuOpen, batteryMenuOpen, missionControlOpen]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -332,6 +390,7 @@ export function ContactCTAScene({
     setSpotlightOpen(false);
     setContextMenu(null);
     setLaunchpadOpen(false);
+    setMissionControlOpen(false);
   };
 
   const clearAnimTimer = (id: MacAppId) => {
@@ -462,15 +521,8 @@ export function ContactCTAScene({
     const strip = menuStripRef.current;
     if (!drag || !strip) return;
     const dx = e.clientX - drag.startX;
-    const dy = e.clientY - drag.startY;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) drag.moved = true;
+    if (Math.abs(dx) > 4) drag.moved = true;
     strip.scrollLeft = drag.scrollLeft - dx;
-    // Pulling down across the Mac top bar opens Notification Center
-    if (dy > 26 && Math.abs(dy) > Math.abs(dx) && !locked) {
-      closeMenus();
-      setNotifOpen(true);
-      menuDragRef.current = null;
-    }
   };
 
   const handleMenuBarPointerUp = () => {
@@ -498,6 +550,62 @@ export function ContactCTAScene({
     const dxPct = ((e.clientX - drag.startX) / Math.max(1, desktop.clientWidth)) * 100;
     const dyPct = ((e.clientY - drag.startY) / Math.max(1, desktop.clientHeight)) * 100;
     setWindows((prev) => moveMacWindow(prev, drag.id, drag.originX + dxPct, drag.originY + dyPct));
+  };
+
+  const handleStartResize = (
+    e: React.PointerEvent<HTMLDivElement>,
+    win: MacWindowState,
+    edge: ResizeEdge
+  ) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const desktop = desktopRef.current;
+    const winEl = e.currentTarget.closest(`[data-testid="mac-window-${win.id}"]`) as HTMLElement | null;
+    if (!desktop || !winEl) return;
+    const deskRect = desktop.getBoundingClientRect();
+    const wRect = winEl.getBoundingClientRect();
+    const origin: WindowRect = {
+      x: ((wRect.left - deskRect.left) / Math.max(1, deskRect.width)) * 100,
+      y: ((wRect.top - deskRect.top) / Math.max(1, deskRect.height)) * 100,
+      widthPct: (wRect.width / Math.max(1, deskRect.width)) * 100,
+      heightPct: (wRect.height / Math.max(1, deskRect.height)) * 100,
+    };
+    const startX = e.clientX;
+    const startY = e.clientY;
+    setWindows((prev) => focusMacApp(prev, win.id));
+    setResizingId(win.id);
+    resizeRef.current = {
+      id: win.id,
+      edge,
+      startX,
+      startY,
+      origin,
+    };
+
+    const onMove = (ev: PointerEvent) => {
+      const desk = desktopRef.current;
+      if (!desk) return;
+      const dxPct = ((ev.clientX - startX) / Math.max(1, desk.clientWidth)) * 100;
+      const dyPct = ((ev.clientY - startY) / Math.max(1, desk.clientHeight)) * 100;
+      setWindows((prev) => resizeMacWindow(prev, win.id, origin, edge, dxPct, dyPct));
+    };
+    const onUp = () => {
+      resizeRef.current = null;
+      setResizingId(null);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  };
+
+  const handleResizeMove = (_e: React.PointerEvent<HTMLDivElement>) => {};
+
+  const handleResizeEnd = () => {
+    resizeRef.current = null;
+    setResizingId(null);
   };
 
   const handleContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -653,7 +761,7 @@ export function ContactCTAScene({
                     <div
                       ref={menuStripRef}
                       data-testid="mac-menu-scroll-strip"
-                      className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scroll-smooth whitespace-nowrap pr-2"
+                      className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scroll-smooth whitespace-nowrap pr-9 [mask-image:linear-gradient(to_right,black_0%,black_calc(100%-44px),transparent_100%)]"
                     >
                       <button
                         type="button"
@@ -797,8 +905,26 @@ export function ContactCTAScene({
                           <button
                             type="button"
                             data-no-sheen="true"
+                            data-testid="mac-mission-control-trigger"
+                            aria-label="Open Mission Control"
+                            title="Mission Control"
+                            onClick={() => {
+                              const next = !missionControlOpen;
+                              closeMenus();
+                              setMissionControlOpen(next);
+                            }}
+                            className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded transition-colors ${
+                              missionControlOpen ? 'bg-white/18 text-white' : 'text-[#E4E4E7] hover:bg-white/12'
+                            }`}
+                          >
+                            <Layers className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            data-no-sheen="true"
                             data-testid="mac-control-trigger"
                             aria-label="Open Control Center"
+                            title="Control Center"
                             onClick={() => {
                               const next = !controlOpen;
                               closeMenus();
@@ -808,6 +934,20 @@ export function ContactCTAScene({
                           >
                             <SlidersHorizontal className="h-3.5 w-3.5 text-[#E4E4E7]" />
                           </button>
+                          <button
+                            type="button"
+                            data-no-sheen="true"
+                            data-testid="mac-lock-trigger"
+                            aria-label="Lock Mac screen"
+                            title="Lock Screen"
+                            onClick={() => {
+                              closeMenus();
+                              setLocked(true);
+                            }}
+                            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[#E4E4E7] transition-colors hover:bg-white/12 hover:text-[#C4B5FD]"
+                          >
+                            <Lock className="h-3 w-3" />
+                          </button>
                         </>
                       )}
                       <button
@@ -816,18 +956,21 @@ export function ContactCTAScene({
                         data-testid="mac-notification-trigger"
                         aria-label="Open Notification Center"
                         aria-expanded={notifOpen}
+                        title="Notification Center"
                         onClick={() => {
                           const next = !notifOpen;
                           closeMenus();
                           setNotifOpen(next);
                         }}
-                        className={`inline-flex h-6 cursor-pointer items-center gap-1.5 rounded px-1.5 font-mono text-[10px] tabular-nums transition-colors ${
-                          notifOpen ? 'bg-white/16 text-white' : 'text-[#E4E4E7] hover:bg-white/12'
+                        className={`inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-md px-2 font-mono text-[10px] tabular-nums transition-colors ${
+                          notifOpen
+                            ? 'bg-white/18 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)]'
+                            : 'text-[#E4E4E7] hover:bg-white/12'
                         }`}
                       >
-                        <Bell className="h-3 w-3 text-[#C4B5FD]" />
+                        <Bell className={`h-3 w-3 ${focusOn ? 'text-[#A1A1AA]' : 'text-[#C4B5FD]'}`} />
                         <span className="hidden whitespace-nowrap sm:inline">{clockText}</span>
-                        {notifications.length > 0 && (
+                        {notifications.length > 0 && !focusOn && (
                           <span className="h-1.5 w-1.5 rounded-full bg-[#FB7185]" />
                         )}
                       </button>
@@ -951,6 +1094,39 @@ export function ContactCTAScene({
                           </button>
                         </div>
 
+                        <div className="rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-2">
+                          <div className="flex items-center justify-between">
+                            <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-[#C4B5FD]">Focus Sprint</span>
+                            <span data-testid="mac-cc-timer" className="font-mono text-[11px] font-bold tabular-nums text-white">
+                              {formatTimer(focusTimerSec)}
+                            </span>
+                          </div>
+                          <div className="mt-1.5 flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              data-no-sheen="true"
+                              data-testid="mac-cc-timer-toggle"
+                              onClick={() => setFocusTimerRunning((r) => !r)}
+                              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg bg-white/14 py-1 text-[10px] font-semibold text-white hover:bg-white/24"
+                            >
+                              {focusTimerRunning ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                              <span>{focusTimerRunning ? 'Pause' : 'Start'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              data-no-sheen="true"
+                              aria-label="Reset Focus Sprint timer"
+                              onClick={() => {
+                                setFocusTimerRunning(false);
+                                setFocusTimerSec(1500);
+                              }}
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg bg-white/10 text-[#D4D4D8] hover:bg-white/20 hover:text-white"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
+
                         <label className="block text-[10.5px] text-[#D4D4D8]">
                           <div className="mb-1 flex justify-between">
                             <span>Display Brightness</span>
@@ -994,111 +1170,215 @@ export function ContactCTAScene({
                       </div>
                     )}
 
-                    {/* Animated macOS Notification Center Slide-Down Panel */}
+                    {/* Click-outside scrim + macOS Floating Notification Center Panel (click-only on PC/Mac) */}
                     {notifOpen && (
-                      <div
-                        data-testid="mac-notification-center"
-                        onWheel={(e) => e.stopPropagation()}
-                        onPointerDown={(e) => e.stopPropagation()}
-                        className="mac-panel-enter absolute right-2.5 top-9 z-50 w-72 max-h-[380px] overflow-y-auto overscroll-contain touch-pan-y space-y-2.5 rounded-2xl border border-white/18 bg-[#12121B]/95 p-3 text-left shadow-2xl backdrop-blur-2xl"
-                      >
-                        <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                          <div>
-                            <p className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#C4B5FD]">
-                              Notification Center
-                            </p>
-                            <p className="text-xs font-semibold text-white">{clockText}</p>
-                          </div>
-                          {notifications.length > 0 ? (
-                            <button
-                              type="button"
-                              data-no-sheen="true"
-                              onClick={() => setNotifications([])}
-                              className="cursor-pointer rounded-full bg-white/10 px-2.5 py-1 text-[10px] text-[#E4E4E7] hover:bg-white/20"
-                            >
-                              Clear
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              data-no-sheen="true"
-                              onClick={() => setNotifications(DEFAULT_MAC_NOTIFS)}
-                              className="cursor-pointer rounded-full bg-white/10 px-2.5 py-1 text-[10px] text-[#38BDF8] hover:bg-white/20"
-                            >
-                              Restore
-                            </button>
-                          )}
-                        </div>
-
-                        {festival && (
-                          <div className="rounded-xl border border-[#FBBF24]/30 bg-[#FBBF24]/10 p-2.5">
-                            <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#FDE68A]">
-                              <Sparkles className="h-3 w-3" />
-                              <span>{festival.name}</span>
+                      <>
+                        <div
+                          aria-hidden="true"
+                          onClick={() => setNotifOpen(false)}
+                          className="fixed inset-0 z-40 cursor-default"
+                        />
+                        <div
+                          data-testid="mac-notification-center"
+                          role="dialog"
+                          aria-label="Notification Center"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          className="mac-panel-enter absolute right-2.5 top-9 z-50 flex w-[316px] sm:w-[334px] max-w-[calc(100%-20px)] flex-col rounded-2xl border border-white/[0.16] bg-[#0F1017]/97 p-3 text-left shadow-[0_28px_72px_rgba(0,0,0,0.78)] backdrop-blur-2xl"
+                        >
+                          {/* Panel Header */}
+                          <div className="mb-2 flex items-start justify-between border-b border-white/[0.09] pb-2">
+                            <div className="min-w-0">
+                              <p className="font-mono text-[9px] uppercase tracking-[0.06em] text-[#C4B5FD]">
+                                {new Date().toLocaleDateString('en-US', {
+                                  weekday: 'long',
+                                  month: 'short',
+                                  day: 'numeric',
+                                })}
+                              </p>
+                              <div className="mt-0.5 flex items-baseline gap-2">
+                                <p className="font-display text-base font-bold leading-none text-white tabular-nums">
+                                  {bigClock}
+                                </p>
+                                <span className="font-mono text-[9.5px] text-[#A1A1AA]">
+                                  {notifications.length > 0
+                                    ? `${notifications.length} unread`
+                                    : 'All clear'}
+                                </span>
+                              </div>
                             </div>
-                            <p className="mt-0.5 text-[10.5px] text-[#E4E4E7]">{festival.greeting}</p>
-                          </div>
-                        )}
 
-                        {notifications.length === 0 ? (
-                          <p className="py-5 text-center text-[11px] text-[#A1A1AA]">
-                            You&apos;re all caught up.
-                          </p>
-                        ) : (
-                          notifications.map((item) => (
-                            <div
-                              key={item.id}
-                              className="group relative rounded-xl border border-white/12 bg-white/[0.06] p-2.5 transition-colors hover:bg-white/[0.1]"
-                            >
+                            <div className="flex items-center gap-1.5">
+                              {notifications.length > 0 ? (
+                                <button
+                                  type="button"
+                                  data-no-sheen="true"
+                                  onClick={() => setNotifications([])}
+                                  className="cursor-pointer rounded-full border border-white/12 bg-white/[0.07] px-2.5 py-0.5 text-[9.5px] font-medium text-[#E4E4E7] transition-colors hover:bg-white/[0.16] hover:text-white"
+                                >
+                                  Clear All
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  data-no-sheen="true"
+                                  onClick={() => setNotifications(DEFAULT_MAC_NOTIFS)}
+                                  className="cursor-pointer rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/12 px-2.5 py-0.5 text-[9.5px] font-medium text-[#38BDF8] transition-colors hover:bg-[#38BDF8]/24 hover:text-white"
+                                >
+                                  Restore
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 data-no-sheen="true"
-                                aria-label={`Dismiss ${item.title}`}
-                                onClick={() => setNotifications((prev) => prev.filter((n) => n.id !== item.id))}
-                                className="absolute right-2 top-2 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[#A1A1AA] hover:bg-white/15 hover:text-white"
+                                aria-label="Close Notification Center"
+                                onClick={() => setNotifOpen(false)}
+                                className="inline-flex h-5.5 w-5.5 cursor-pointer items-center justify-center rounded-full bg-white/[0.08] text-[#A1A1AA] transition-colors hover:bg-white/[0.18] hover:text-white"
                               >
                                 <X className="h-3 w-3" />
                               </button>
+                            </div>
+                          </div>
+
+                          {/* Optional Active Festival Banner */}
+                          {festival && (
+                            <div className="mb-1.5 flex items-center gap-2 rounded-xl border border-[#FBBF24]/28 bg-[#FBBF24]/10 px-2.5 py-1.5">
+                              <Sparkles className="h-3 w-3 shrink-0 text-[#FDE68A]" />
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-[10px] font-semibold text-[#FDE68A]">
+                                  {festival.name} · <span className="font-normal text-[#E4E4E7]/90">{festival.greeting}</span>
+                                </p>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Notification Cards (all visible cleanly — no scroll needed on desktop) */}
+                          <div className="flex flex-col gap-1.5">
+                            {notifications.length === 0 ? (
+                              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/12 bg-white/[0.03] py-6 text-center">
+                                <Bell className="h-5 w-5 text-[#71717A]" />
+                                <p className="mt-1.5 text-xs font-medium text-[#E4E4E7]">
+                                  You&apos;re all caught up
+                                </p>
+                                <p className="mt-0.5 text-[10px] text-[#A1A1AA]">
+                                  New workspace updates appear here.
+                                </p>
+                              </div>
+                            ) : (
+                              notifications.map((item) => {
+                                const Icon = APP_ICONS[item.appId];
+                                return (
+                                  <div
+                                    key={item.id}
+                                    className="group relative flex items-center gap-2.5 rounded-xl border border-white/[0.09] bg-white/[0.05] px-2.5 py-2 transition-all duration-150 hover:border-white/[0.24] hover:bg-white/[0.1]"
+                                  >
+                                    <span
+                                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${APP_ICON_COLORS[item.appId]} text-white shadow-sm`}
+                                    >
+                                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                                    </span>
+
+                                    <button
+                                      type="button"
+                                      data-no-sheen="true"
+                                      onClick={() => handleOpenApp(item.appId)}
+                                      className="min-w-0 flex-1 cursor-pointer pr-5 text-left"
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="truncate text-[11px] font-semibold text-white">
+                                          {item.title}
+                                        </span>
+                                        <span className="shrink-0 font-mono text-[8.5px] text-[#A1A1AA]">
+                                          {item.time}
+                                        </span>
+                                      </div>
+                                      <p className="mt-0.5 truncate text-[9.5px] leading-tight text-[#D4D4D8]/88">
+                                        {item.body}
+                                      </p>
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      data-no-sheen="true"
+                                      aria-label={`Dismiss ${item.title}`}
+                                      onClick={() =>
+                                        setNotifications((prev) => prev.filter((n) => n.id !== item.id))
+                                      }
+                                      className="absolute right-1.5 top-1.5 inline-flex h-4.5 w-4.5 cursor-pointer items-center justify-center rounded-full text-[#A1A1AA]/80 opacity-75 transition-all hover:bg-white/15 hover:text-white hover:opacity-100"
+                                    >
+                                      <X className="h-2.5 w-2.5" />
+                                    </button>
+                                  </div>
+                                );
+                              })
+                            )}
+                          </div>
+
+                          {/* Quick Controls Footer */}
+                          <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/[0.09] pt-2">
+                            <button
+                              type="button"
+                              data-no-sheen="true"
+                              onClick={() => setFocusOn((v) => !v)}
+                              aria-pressed={focusOn}
+                              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9.5px] font-medium transition-colors ${
+                                focusOn
+                                  ? 'border-[#A78BFA]/55 bg-[#A78BFA]/22 text-white'
+                                  : 'border-white/12 bg-white/[0.06] text-[#D4D4D8] hover:bg-white/[0.12] hover:text-white'
+                              }`}
+                            >
+                              <Moon className="h-3 w-3 text-[#C4B5FD]" />
+                              <span>{focusOn ? 'Focus On' : 'Focus Off'}</span>
+                            </button>
+
+                            <div className="flex items-center gap-2">
+                              {battery.supported && battery.levelPct !== null && (
+                                <span className="inline-flex items-center gap-1 font-mono text-[9.5px] tabular-nums text-[#A1A1AA]">
+                                  {battery.charging ? (
+                                    <BatteryCharging className="h-3 w-3 text-[#38BDF8]" />
+                                  ) : (
+                                    <Battery className="h-3 w-3" />
+                                  )}
+                                  {battery.levelPct}%
+                                </span>
+                              )}
                               <button
                                 type="button"
                                 data-no-sheen="true"
-                                onClick={() => handleOpenApp(item.appId)}
-                                className="w-full cursor-pointer pr-5 text-left"
+                                onClick={() => handleOpenApp('settings')}
+                                className="cursor-pointer rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-1 text-[9.5px] font-medium text-[#E4E4E7] transition-colors hover:bg-white/[0.14] hover:text-white"
                               >
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="text-[11px] font-semibold text-white">{item.title}</span>
-                                  <span className="font-mono text-[9px] text-[#A1A1AA]">{item.time}</span>
-                                </div>
-                                <p className="mt-0.5 text-[10px] leading-snug text-[#D4D4D8]">{item.body}</p>
+                                Settings
                               </button>
                             </div>
-                          ))
-                        )}
-                      </div>
+                          </div>
+                        </div>
+                      </>
                     )}
                   </div>
 
-                  {/* Desktop Surface or Lock Screen */}
+                  {/* Desktop Surface or Animated Lock Screen */}
                   {locked ? (
-                    <div data-testid="mac-lock-screen" className="relative flex flex-1 flex-col items-center justify-between py-12 text-center">
-                      <div>
-                        <p className="font-mono text-xs text-[#E4E4E7]/85">
-                          {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
-                        </p>
-                        <p className="font-display mt-1 text-6xl sm:text-7xl font-bold tracking-tight text-white">
-                          {bigClock}
-                        </p>
-                      </div>
-                      <div className="flex flex-col items-center gap-3">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-white/10 text-base font-bold text-white backdrop-blur-md">
-                          OD
-                        </div>
-                        <p className="text-sm font-semibold text-white">Omkar Dutta</p>
-                        <button type="button" data-no-sheen="true" onClick={() => setLocked(false)} className="cursor-pointer rounded-full border border-white/25 bg-white/15 px-5 py-2 text-xs font-semibold text-white backdrop-blur-xl transition-colors hover:bg-white/25">
-                          Click to Unlock
-                        </button>
-                      </div>
-                    </div>
+                    <DeviceLockScreen
+                      device="mac"
+                      testIdPrefix="mac"
+                      bigClock={bigClock}
+                      dateLine={new Date().toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        month: 'long',
+                        day: 'numeric',
+                      })}
+                      accentHex={accentHex}
+                      focusOn={focusOn}
+                      festivalName={festival?.name ?? null}
+                      festivalGreeting={festival?.greeting ?? null}
+                      notifications={notifications}
+                      onCycleWallpaper={cycleWallpaper}
+                      onUnlock={(openAppId) => {
+                        setLocked(false);
+                        setUnlockBloomKey((k) => k + 1);
+                        if (openAppId) handleOpenApp(openAppId);
+                      }}
+                    />
                   ) : (
                     <div
                       className="relative z-10 flex-1 overflow-hidden"
@@ -1108,25 +1388,55 @@ export function ContactCTAScene({
                     >
                       {/* Desktop Quick Widgets (visible behind/when windows closed) */}
                       <div className="pointer-events-auto absolute left-4 top-4 z-0 grid w-[220px] gap-2.5 opacity-90">
-                        <button type="button" data-no-sheen="true" onClick={() => handleOpenApp('finance')} className="cursor-pointer rounded-2xl border border-white/15 bg-white/[0.08] p-3 text-left backdrop-blur-xl hover:bg-white/[0.12]">
+                        <button type="button" data-no-sheen="true" onClick={() => handleOpenApp('finance')} className="cursor-pointer rounded-2xl border border-white/15 bg-white/[0.08] p-3 text-left backdrop-blur-xl transition-colors hover:bg-white/[0.12]">
                           <p className="font-mono text-[9.5px] text-[#38BDF8]">FINANCE CHECKUP</p>
                           <p className="mt-1 text-sm font-bold text-white">360° Health Score</p>
                           <p className="text-[10px] text-[#D4D4D8]/80">Open in-screen reports →</p>
                         </button>
-                        <button type="button" data-no-sheen="true" onClick={() => handleOpenApp('resume')} className="cursor-pointer rounded-2xl border border-white/15 bg-white/[0.08] p-3 text-left backdrop-blur-xl hover:bg-white/[0.12]">
+                        <button type="button" data-no-sheen="true" onClick={() => handleOpenApp('resume')} className="cursor-pointer rounded-2xl border border-white/15 bg-white/[0.08] p-3 text-left backdrop-blur-xl transition-colors hover:bg-white/[0.12]">
                           <p className="font-mono text-[9.5px] text-[#C4B5FD]">{festival ? festival.name.toUpperCase() : 'EXECUTIVE CV'}</p>
                           <p className="mt-1 text-sm font-bold text-white">Omkar Dutta</p>
                           <p className="text-[10px] text-[#D4D4D8]/80">Resume &amp; Honors →</p>
                         </button>
+                        <div className="rounded-2xl border border-white/15 bg-white/[0.08] p-3 text-left backdrop-blur-xl">
+                          <div className="flex items-center justify-between">
+                            <p className="font-mono text-[9px] uppercase tracking-[0.06em] text-[#C4B5FD]">Focus Sprint</p>
+                            <span className="font-mono text-xs font-bold tabular-nums text-white">{formatTimer(focusTimerSec)}</span>
+                          </div>
+                          <div className="mt-2 flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              data-no-sheen="true"
+                              onClick={() => setFocusTimerRunning((r) => !r)}
+                              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl bg-white/14 py-1 text-[10px] font-semibold text-white hover:bg-white/24"
+                            >
+                              {focusTimerRunning ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                              <span>{focusTimerRunning ? 'Pause' : 'Start'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              data-no-sheen="true"
+                              aria-label="Reset Focus Sprint timer"
+                              onClick={() => {
+                                setFocusTimerRunning(false);
+                                setFocusTimerSec(1500);
+                              }}
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-xl bg-white/10 text-[#D4D4D8] hover:bg-white/20 hover:text-white"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
                       </div>
 
                       {/* Desktop 2-Column Draggable Icon Grid — all 11 icons cleanly fitted above Dock */}
                       {showDesktopIcons && (
                         <div
+                          key={`desk-icons-${unlockBloomKey}`}
                           data-testid="mac-desktop-grid"
                           className="pointer-events-auto absolute right-3 top-2.5 z-10 grid grid-cols-2 gap-x-1 gap-y-1"
                         >
-                          {orderedDesktopApps.map((app) => {
+                          {orderedDesktopApps.map((app, idx) => {
                             const Icon = APP_ICONS[app.id];
                             const isDragging = draggedIconId === app.id;
                             const isDropTarget =
@@ -1165,7 +1475,10 @@ export function ContactCTAScene({
                                   setDragOverIconId(null);
                                 }}
                                 onClick={() => handleOpenApp(app.id)}
+                                style={unlockBloomKey > 0 ? { animationDelay: `${idx * 24}ms` } : undefined}
                                 className={`group flex w-[58px] cursor-grab flex-col items-center gap-0.5 rounded-lg py-1 text-center transition-all hover:bg-white/[0.1] active:cursor-grabbing ${
+                                  unlockBloomKey > 0 ? 'icon-bloom-in' : ''
+                                } ${
                                   isDragging ? 'scale-95 opacity-55' : ''
                                 } ${isDropTarget ? 'ring-2 ring-[#38BDF8] bg-[#38BDF8]/15 scale-105' : ''}`}
                               >
@@ -1208,7 +1521,7 @@ export function ContactCTAScene({
                                 : app.id === 'finance' || app.id === 'resume'
                                   ? '86%'
                                   : undefined,
-                              minHeight: '340px',
+                              minHeight: win.heightPct ? '180px' : '220px',
                               maxHeight: win.heightPct ? `${win.heightPct}%` : '94%',
                               zIndex: win.z,
                             };
@@ -1219,8 +1532,9 @@ export function ContactCTAScene({
                               ? 'mac-window-restoring'
                               : phase === 'closing'
                                 ? 'mac-window-closing'
-                                : '';
+                                : 'mac-window-open';
 
+                        const isResizing = resizingId === app.id;
                         return (
                           <div
                             key={app.id}
@@ -1228,7 +1542,9 @@ export function ContactCTAScene({
                             data-maximized={win.maximized ? 'true' : 'false'}
                             onPointerDown={() => setWindows((prev) => focusMacApp(prev, app.id))}
                             style={style}
-                            className={`absolute flex flex-col overflow-hidden rounded-2xl border bg-[#101016]/94 shadow-[0_26px_70px_rgba(0,0,0,0.62)] backdrop-blur-2xl transition-[left,top,width,height,border-radius] duration-250 ease-out ${
+                            className={`absolute flex flex-col overflow-hidden rounded-2xl border bg-[#101016]/94 shadow-[0_26px_70px_rgba(0,0,0,0.62)] backdrop-blur-2xl ${
+                              isResizing ? 'transition-none select-none' : 'transition-[left,top,width,height,border-radius] duration-250 ease-out'
+                            } ${
                               isActive ? 'border-white/[0.24]' : 'border-white/[0.1]'
                             } ${animClass}`}
                           >
@@ -1311,7 +1627,38 @@ export function ContactCTAScene({
                                 {win.maximized ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
                               </button>
                             </div>
-                            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{renderAppBody(app.id)}</div>
+                            <div className="os-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                              {renderAppBody(app.id)}
+                              {resizingId !== null && (
+                                <div aria-hidden="true" className="absolute inset-0 z-20 bg-transparent" />
+                              )}
+                            </div>
+
+                            {/* 8-Edge Interactive Window Resize Handles (like real macOS) */}
+                            {!win.maximized && (
+                              <>
+                                <div onPointerDown={(e) => handleStartResize(e, win, 'n')} onPointerMove={handleResizeMove} onPointerUp={handleResizeEnd} onPointerCancel={handleResizeEnd} aria-hidden="true" className="absolute inset-x-3 top-0 z-20 h-1.5 cursor-ns-resize touch-none" />
+                                <div onPointerDown={(e) => handleStartResize(e, win, 's')} onPointerMove={handleResizeMove} onPointerUp={handleResizeEnd} onPointerCancel={handleResizeEnd} aria-hidden="true" className="absolute inset-x-3 bottom-0 z-20 h-2 cursor-ns-resize touch-none" />
+                                <div onPointerDown={(e) => handleStartResize(e, win, 'w')} onPointerMove={handleResizeMove} onPointerUp={handleResizeEnd} onPointerCancel={handleResizeEnd} aria-hidden="true" className="absolute inset-y-3 left-0 z-20 w-2 cursor-ew-resize touch-none" />
+                                <div onPointerDown={(e) => handleStartResize(e, win, 'e')} onPointerMove={handleResizeMove} onPointerUp={handleResizeEnd} onPointerCancel={handleResizeEnd} aria-hidden="true" className="absolute inset-y-3 right-0 z-20 w-2 cursor-ew-resize touch-none" />
+                                <div onPointerDown={(e) => handleStartResize(e, win, 'nw')} onPointerMove={handleResizeMove} onPointerUp={handleResizeEnd} onPointerCancel={handleResizeEnd} aria-hidden="true" className="absolute left-0 top-0 z-30 h-3 w-3 cursor-nwse-resize touch-none" />
+                                <div onPointerDown={(e) => handleStartResize(e, win, 'ne')} onPointerMove={handleResizeMove} onPointerUp={handleResizeEnd} onPointerCancel={handleResizeEnd} aria-hidden="true" className="absolute right-0 top-0 z-30 h-3 w-3 cursor-nesw-resize touch-none" />
+                                <div onPointerDown={(e) => handleStartResize(e, win, 'sw')} onPointerMove={handleResizeMove} onPointerUp={handleResizeEnd} onPointerCancel={handleResizeEnd} aria-hidden="true" className="absolute bottom-0 left-0 z-30 h-3.5 w-3.5 cursor-nesw-resize touch-none" />
+                                <div
+                                  data-testid={`mac-resize-se-${app.id}`}
+                                  title="Drag to resize window"
+                                  onPointerDown={(e) => handleStartResize(e, win, 'se')}
+                                  onPointerMove={handleResizeMove}
+                                  onPointerUp={handleResizeEnd}
+                                  onPointerCancel={handleResizeEnd}
+                                  className="absolute bottom-0 right-0 z-30 flex h-5 w-5 cursor-nwse-resize items-end justify-end rounded-tl-md bg-[#09090E]/55 p-0.5 text-[#C4B5FD] hover:text-[#38BDF8] touch-none"
+                                >
+                                  <svg viewBox="0 0 10 10" className="h-3 w-3" aria-hidden="true">
+                                    <path d="M2 9 L9 2 M5.5 9 L9 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                                  </svg>
+                                </div>
+                              </>
+                            )}
                           </div>
                         );
                       })}
@@ -1406,10 +1753,95 @@ export function ContactCTAScene({
                           </div>
                         </div>
                       )}
+                      {/* Mission Control Overview Overlay */}
+                      {missionControlOpen && (
+                        <div
+                          data-testid="mac-mission-control"
+                          onClick={(e) => {
+                            if (e.target === e.currentTarget) setMissionControlOpen(false);
+                          }}
+                          className="mission-control-enter absolute inset-0 z-[45] flex flex-col bg-[#08080F]/80 p-5 backdrop-blur-xl"
+                        >
+                          <div className="mb-4 flex items-center justify-between">
+                            <div>
+                              <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C4B5FD]">Mission Control</p>
+                              <p className="font-display text-lg font-bold text-white">Open Windows &amp; Spaces</p>
+                            </div>
+                            <button
+                              type="button"
+                              data-no-sheen="true"
+                              aria-label="Close Mission Control"
+                              onClick={() => setMissionControlOpen(false)}
+                              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/14 text-white hover:bg-white/24"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+
+                          <div className="grid flex-1 grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3">
+                            {MAC_APPS.filter((a) => windows[a.id].open).map((app) => {
+                              const Icon = APP_ICONS[app.id];
+                              const isMin = windows[app.id].minimized;
+                              return (
+                                <button
+                                  key={app.id}
+                                  type="button"
+                                  data-no-sheen="true"
+                                  onClick={() => {
+                                    handleOpenApp(app.id);
+                                    setMissionControlOpen(false);
+                                  }}
+                                  className="group flex flex-col justify-between rounded-2xl border border-white/18 bg-[#12121C]/88 p-3.5 text-left transition-all hover:scale-[1.02] hover:border-[#C4B5FD]/60 hover:bg-[#191928]"
+                                >
+                                  <div className="flex items-center justify-between">
+                                    <span className={`flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br ${APP_ICON_COLORS[app.id]} text-white shadow-md`}>
+                                      <Icon className="h-4.5 w-4.5" />
+                                    </span>
+                                    <span className="font-mono text-[9px] text-[#A1A1AA]">
+                                      {isMin ? 'Minimized' : 'Active'}
+                                    </span>
+                                  </div>
+                                  <div className="mt-4">
+                                    <p className="text-xs font-semibold text-white">{app.title}</p>
+                                    <p className="mt-0.5 line-clamp-1 text-[10px] text-[#A1A1AA]">{app.description}</p>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                            {(['finance', 'resume', 'safari', 'calc', 'notes', 'settings'] as MacAppId[])
+                              .filter((id) => !windows[id].open)
+                              .slice(0, Math.max(0, 6 - MAC_APPS.filter((a) => windows[a.id].open).length))
+                              .map((id) => {
+                                const app = MAC_APPS.find((a) => a.id === id)!;
+                                const Icon = APP_ICONS[id];
+                                return (
+                                  <button
+                                    key={id}
+                                    type="button"
+                                    data-no-sheen="true"
+                                    onClick={() => {
+                                      handleOpenApp(id);
+                                      setMissionControlOpen(false);
+                                    }}
+                                    className="flex flex-col justify-between rounded-2xl border border-dashed border-white/16 bg-white/[0.04] p-3.5 text-left transition-all hover:border-[#38BDF8]/55 hover:bg-white/[0.08]"
+                                  >
+                                    <span className={`flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br ${APP_ICON_COLORS[id]} text-white opacity-85`}>
+                                      <Icon className="h-4.5 w-4.5" />
+                                    </span>
+                                    <div className="mt-4">
+                                      <p className="text-xs font-semibold text-[#E4E4E7]">Launch {app.shortTitle}</p>
+                                      <p className="mt-0.5 line-clamp-1 text-[10px] text-[#A1A1AA]">{app.description}</p>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
 
-                  {/* Authentic macOS Floating Glass Dock with Minimized Window Tray */}
+                  {/* Authentic macOS Floating Glass Dock with Parabolic Hover Wave & Minimized Tray */}
                   {!locked && (
                     <div className="relative z-30 flex shrink-0 items-center justify-center overflow-x-auto pb-2 pt-1.5 px-2">
                       <div role="toolbar" aria-label="Mac Dock" className="inline-flex items-center gap-1 rounded-2xl border border-white/[0.18] bg-[#14141C]/78 px-2 py-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.5)] backdrop-blur-2xl sm:gap-1.5 sm:px-2.5">
@@ -1420,7 +1852,7 @@ export function ContactCTAScene({
                           const isFocused = activeAppId === app.id;
                           const sizeClass = dockCompact ? 'h-7 w-7' : 'h-8 w-8 sm:h-9 sm:w-9';
                           return (
-                            <button key={app.id} type="button" data-no-sheen="true" data-testid={`mac-dock-${app.id}`} aria-label={`Open ${app.shortTitle}`} title={isMin ? `Restore ${app.title}` : app.title} onClick={() => handleOpenApp(app.id)} className="group flex shrink-0 cursor-pointer flex-col items-center gap-0.5 transition-transform duration-150 hover:-translate-y-1.5">
+                            <button key={app.id} type="button" data-no-sheen="true" data-testid={`mac-dock-${app.id}`} aria-label={`Open ${app.shortTitle}`} title={isMin ? `Restore ${app.title}` : app.title} onClick={() => handleOpenApp(app.id)} className="mac-dock-icon group flex shrink-0 cursor-pointer flex-col items-center gap-0.5">
                               <span className={`flex ${sizeClass} items-center justify-center rounded-xl bg-gradient-to-br ${APP_ICON_COLORS[app.id]} text-white shadow-md ${isFocused ? 'ring-1 ring-white/55' : ''} ${isMin ? 'opacity-80' : ''}`}>
                                 <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                               </span>

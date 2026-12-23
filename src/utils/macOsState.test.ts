@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  clampWindowRect,
   closeMacApp,
+  computeResizedRect,
   createInitialMacWindows,
   detectDeviceKind,
   filterSpotlightApps,
@@ -11,6 +13,7 @@ import {
   minimizeMacApp,
   moveMacWindow,
   openMacApp,
+  resizeMacWindow,
   restoreAllMacApps,
   runTerminalCommand,
   tileMacWindow,
@@ -53,8 +56,35 @@ test('moveMacWindow clamps positions cleanly inside desktop bounds', () => {
   assert.equal(clampedLow.audit.y, 0);
 
   const clampedHigh = moveMacWindow(initial, 'audit', 90, 90);
-  assert.equal(clampedHigh.audit.x, 34);
+  assert.equal(clampedHigh.audit.x, 23);
   assert.equal(clampedHigh.audit.y, 26);
+});
+
+test('clampWindowRect, computeResizedRect, and resizeMacWindow resize all 8 edges within bounds', () => {
+  const origin = { x: 10, y: 10, widthPct: 50, heightPct: 50 };
+
+  // Expand SE corner
+  const se = computeResizedRect(origin, 'se', 15, 20);
+  assert.deepEqual(se, { x: 10, y: 10, widthPct: 65, heightPct: 70 });
+
+  // Shrink from NW corner respecting min width/height
+  const nwMin = computeResizedRect(origin, 'nw', 40, 40);
+  assert.equal(nwMin.widthPct, 34);
+  assert.equal(nwMin.heightPct, 36);
+  assert.equal(nwMin.x + nwMin.widthPct, 60);
+  assert.equal(nwMin.y + nwMin.heightPct, 60);
+
+  // Clamp overflow past desktop edge
+  const clamped = clampWindowRect({ x: 80, y: 80, widthPct: 45, heightPct: 40 });
+  assert.equal(clamped.x, 55);
+  assert.equal(clamped.y, 60);
+
+  // Apply resizeMacWindow clears maximized and stores exact dimensions
+  const initial = toggleMaximizeMacApp(createInitialMacWindows(), 'safari');
+  const resized = resizeMacWindow(initial, 'safari', origin, 'e', 20, 0);
+  assert.equal(resized.safari.maximized, false);
+  assert.equal(resized.safari.widthPct, 70);
+  assert.equal(resized.safari.heightPct, 50);
 });
 
 test('filterSpotlightApps matches all 11 apps accurately', () => {
